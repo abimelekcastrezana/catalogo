@@ -54,6 +54,12 @@ module.exports = (sequelize) => {
       allowNull: false,
       defaultValue: true,
     },
+    // País de la tienda, ISO 3166-1 alfa-2 (lista en app/lib/countries.js).
+    country: {
+      type: DataTypes.STRING(2),
+      allowNull: false,
+      defaultValue: 'MX',
+    },
     state: {
       type: DataTypes.STRING,
       allowNull: true,

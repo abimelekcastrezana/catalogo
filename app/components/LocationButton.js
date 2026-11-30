@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 
-export default function LocationButton({ city, state }) {
+export default function LocationButton({ label }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -21,8 +21,6 @@ export default function LocationButton({ city, state }) {
       document.removeEventListener('keydown', handleKey);
     };
   }, [open]);
-
-  const label = city ? `${city}, ${state}` : state;
 
   return (
     <div className="relative" ref={ref}>

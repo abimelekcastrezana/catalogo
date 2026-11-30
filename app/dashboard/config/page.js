@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/ca
 import { Button } from '@/app/components/ui/button';
 import { Badge } from '@/app/components/ui/badge';
 import { ArrowLeft, MapPin } from 'lucide-react';
+import { locationLabel } from '@/app/lib/countries';
 
 export default async function DashboardConfigPage() {
   const session = await getUserSession();
@@ -38,6 +39,7 @@ export default async function DashboardConfigPage() {
   const vendor = vendorModel.get({ plain: true });
   const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
   const publicUrl = `${baseUrl}/${vendor.slug}`;
+  const location = locationLabel(vendor);
   const tags = [vendor.tag1, vendor.tag2].filter(Boolean);
 
   return (
@@ -64,8 +66,8 @@ export default async function DashboardConfigPage() {
               className="text-[var(--accent-text)] hover:underline">
               /{vendor.slug}
             </a>
-            {vendor.state && (
-              <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" aria-hidden="true" /> {vendor.city ? `${vendor.city}, ` : ''}{vendor.state}</span>
+            {location && (
+              <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" aria-hidden="true" /> {location}</span>
             )}
             {tags.map((tag) => (
               <Badge key={tag} variant="outline" className="text-xs">{tag}</Badge>

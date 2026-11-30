@@ -19,6 +19,7 @@ import { visibleProductIds } from '@/lib/plan-limits';
 import { withSortedRelations } from '@/app/lib/products';
 import JsonLd from '@/app/components/JsonLd';
 import { SITE_URL, SITE_LOGO } from '@/app/lib/site';
+import { locationLabel } from '@/app/lib/countries';
 
 export const revalidate = 0;
 export const dynamic = 'force-dynamic';
@@ -126,6 +127,8 @@ export default async function VendorPublicPage({ params, searchParams }) {
     ? vendor.logoUrl.startsWith('/') ? `/api/uploads${vendor.logoUrl.replace(/^\/uploads\/?/, '/')}` : vendor.logoUrl
     : null;
 
+  const location = locationLabel(vendor);
+
   const buildPageHref = (page) => {
     const p = new URLSearchParams();
     if (categoryFilter) p.set('categoryId', categoryFilter);
@@ -145,12 +148,12 @@ export default async function VendorPublicPage({ params, searchParams }) {
           url: `${SITE_URL}/${slug}`,
           image: vendorLogoAbsolute(vendor),
           ...(vendor.slogan ? { description: vendor.slogan } : {}),
-          ...((vendor.state || vendor.city) ? {
+          ...(location ? {
             address: {
               '@type': 'PostalAddress',
               ...(vendor.city ? { addressLocality: vendor.city } : {}),
               ...(vendor.state ? { addressRegion: vendor.state } : {}),
-              addressCountry: 'MX',
+              addressCountry: vendor.country,
             },
           } : {}),
         }} />
@@ -181,9 +184,7 @@ export default async function VendorPublicPage({ params, searchParams }) {
                 <OnlineIndicator isOnline={vendor.isOnline ?? true} />
               </div>
               <div className="flex items-center gap-3 pt-2 flex-wrap justify-center sm:justify-start">
-                {(vendor.state || vendor.city) && (
-                  <LocationButton city={vendor.city} state={vendor.state} />
-                )}
+                {location && <LocationButton label={location} />}
                 {vendorPhone && (
                   <a
                     href={`https://wa.me/${vendorPhone.replace(/^\+/, '')}?text=${encodeURIComponent(`Hola, estoy interesado en tu tienda ${vendor.name}`)}`}

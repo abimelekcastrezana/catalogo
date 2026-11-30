@@ -7,35 +7,17 @@ import RegionSelect from '@/app/components/RegionSelect';
 import { getPlan } from '@/app/lib/plans';
 import PlanSelect from './PlanSelect';
 import ImageFileInput from '@/app/components/ImageFileInput';
-
-const COUNTRY_CODES = [
-  { code: '+598', label: '+598 (Uruguay)' }, { code: '+57', label: '+57 (Colombia)' },
-  { code: '+56', label: '+56 (Chile)' },     { code: '+55', label: '+55 (Brasil)' },
-  { code: '+54', label: '+54 (Argentina)' }, { code: '+52', label: '+52 (México)' },
-  { code: '+51', label: '+51 (Perú)' },      { code: '+44', label: '+44 (Reino Unido)' },
-  { code: '+34', label: '+34 (España)' },    { code: '+1',  label: '+1 (EE.UU.)' },
-];
-
-const extractCountryCode = (value) => {
-  if (!value) return '+52';
-  const normalized = value.startsWith('+') ? value : `+${value}`;
-  const match = [...COUNTRY_CODES].sort((a, b) => b.code.length - a.code.length).find((c) => normalized.startsWith(c.code));
-  return match ? match.code : '+52';
-};
-
-const extractPhoneNumber = (value) => {
-  if (!value) return '';
-  const code = extractCountryCode(value);
-  const normalized = value.startsWith('+') ? value : `+${value}`;
-  return normalized.slice(code.length).replace(/\D/g, '');
-};
+import { CountrySelect, WhatsappField } from '@/app/components/CountryFields';
+import { DEFAULT_COUNTRY, buildPhone, splitPhone } from '@/app/lib/countries';
 
 export default function EditVendorForm({ vendor }) {
   const router = useRouter();
   const [name, setName] = useState(vendor.name || '');
   const [slug, setSlug] = useState(vendor.slug || '');
-  const [countryCode, setCountryCode] = useState(extractCountryCode(vendor.whatsappPhone || ''));
-  const [whatsappNumber, setWhatsappNumber] = useState(extractPhoneNumber(vendor.whatsappPhone || ''));
+  const initialCountry = vendor.country || DEFAULT_COUNTRY;
+  const [country, setCountry] = useState(initialCountry);
+  const [dialCountry, setDialCountry] = useState(() => splitPhone(vendor.whatsappPhone, initialCountry).dialCountry);
+  const [whatsappNumber, setWhatsappNumber] = useState(() => splitPhone(vendor.whatsappPhone, initialCountry).number);
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState(
     vendor.logoUrl ? (vendor.logoUrl.startsWith('/') ? `/api/uploads${vendor.logoUrl.replace(/^\/uploads\/?/, '/')}` : vendor.logoUrl) : null
@@ -58,6 +40,14 @@ export default function EditVendorForm({ vendor }) {
     if (file) setLogoPreview(URL.createObjectURL(file));
   };
 
+  // Al cambiar de país, la región anterior deja de aplicar y la lada se ajusta.
+  const handleCountryChange = (code) => {
+    setCountry(code);
+    setDialCountry(code);
+    setState('');
+    setCity('');
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (isSubmitting) return;
@@ -67,7 +57,7 @@ export default function EditVendorForm({ vendor }) {
     const res = await fetch(`/api/admin/vendors/${vendor.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, slug, whatsappPhone: `${countryCode}${whatsappNumber.replace(/\D/g, '')}`, slogan, tag1, tag2, isActive, email, newPassword, state, city, plan, planExpiresAt }),
+      body: JSON.stringify({ name, slug, whatsappPhone: buildPhone(dialCountry, whatsappNumber), country, slogan, tag1, tag2, isActive, email, newPassword, state, city, plan, planExpiresAt }),
     });
     const data = await res.json();
     if (!res.ok) { setMessage(data.error || 'Error actualizando la tienda'); setIsSubmitting(false); return; }
@@ -113,27 +103,16 @@ export default function EditVendorForm({ vendor }) {
         <input className={F.input} value={slogan} onChange={(e) => setSlogan(e.target.value)} placeholder="Slogan de la tienda" />
       </div>
 
-      {/* Región */}
+      {/* País, región y WhatsApp */}
+      <CountrySelect value={country} onChange={handleCountryChange} />
       <RegionSelect
+        country={country}
         state={state}
         city={city}
         onStateChange={setState}
         onCityChange={setCity}
       />
-
-      {/* WhatsApp */}
-      <div className="grid grid-cols-[160px_1fr] gap-3">
-        <div className={F.field}>
-          <label className={F.label}>País</label>
-          <select className={F.select} value={countryCode} onChange={(e) => setCountryCode(e.target.value)}>
-            {COUNTRY_CODES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
-          </select>
-        </div>
-        <div className={F.field}>
-          <label className={F.label}>WhatsApp</label>
-          <input className={F.input} value={whatsappNumber} onChange={(e) => setWhatsappNumber(e.target.value)} placeholder="6222334455" required />
-        </div>
-      </div>
+      <WhatsappField dialCountry={dialCountry} onDialCountryChange={setDialCountry} number={whatsappNumber} onNumberChange={setWhatsappNumber} />
 
       {/* Tags */}
       <div className="grid grid-cols-2 gap-3">
