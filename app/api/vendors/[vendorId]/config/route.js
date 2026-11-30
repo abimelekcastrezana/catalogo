@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { isReservedSlug, RESERVED_SLUG_ERROR } from '@/app/lib/reserved-slugs';
 import { getUserSession } from '@/lib/auth/getSession';
 import db from '@/db/index.js';
+import { isCountryCode } from '@/app/lib/countries';
 import { Sequelize } from 'sequelize';
 
 export async function PUT(request, { params }) {
@@ -17,10 +18,14 @@ export async function PUT(request, { params }) {
   }
 
   const body = await request.json();
-  const { name, slug, whatsappPhone, slogan, state, city, isOnline } = body;
+  const { name, slug, whatsappPhone, slogan, country, state, city, isOnline } = body;
 
   if (!name || !slug || !whatsappPhone) {
     return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
+  }
+
+  if (country !== undefined && !isCountryCode(country)) {
+    return NextResponse.json({ error: 'País inválido' }, { status: 400 });
   }
 
   if (isReservedSlug(slug)) {
@@ -39,6 +44,7 @@ export async function PUT(request, { params }) {
   }
 
   const updateData = { name, slug, whatsappPhone, slogan, state: state || null, city: city || null };
+  if (country) updateData.country = country;
   if (typeof isOnline === 'boolean') updateData.isOnline = isOnline;
   await vendor.update(updateData);
   const vendorPlain = vendor.get({ plain: true });

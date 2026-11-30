@@ -25,6 +25,17 @@
 - Registro de vendor (crea `User` + `Vendor` juntos) y login vía NextAuth Credentials.
 - Roles `admin` / `vendor` en el modelo `User`.
 
+### Tiendas de cualquier país
+- Cada tienda tiene país (`Vendor.country`, ISO 3166-1; lista con ladas en `app/lib/countries.js`).
+  Se elige en el registro, en la configuración y en el admin; México es el valor por defecto y las
+  tiendas anteriores quedaron en México (salvo las que no tenían estado y usaban lada extranjera).
+- La lada del WhatsApp sigue al país y se puede cambiar (p. ej. un número extranjero). El país se
+  guarda aparte porque varias ladas se comparten (`+1`: EE.UU., Canadá, República Dominicana…).
+- Ubicación: en México, listas de estado y municipio; en otros países, texto libre. Fuera de
+  México la ubicación muestra el país y el SEO usa el país de la tienda.
+- Home: el filtro por país aparece cuando hay tiendas en más de un país.
+- Los precios siguen con `$`, sin moneda. Los planes se cobran en MXN.
+
 ### Planes de suscripción
 - Tres planes anuales por vendor (`Vendor.plan`): **Free** (gratis), **Plus** ($399 MXN) y
   **Max** ($799 MXN). Límites centralizados en `app/lib/plans.js`; validación de servidor en

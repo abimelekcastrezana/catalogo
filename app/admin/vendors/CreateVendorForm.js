@@ -6,20 +6,15 @@ import * as F from '@/app/lib/form-styles';
 import { DEFAULT_PLAN } from '@/app/lib/plans';
 import PlanSelect from './PlanSelect';
 import ImageFileInput from '@/app/components/ImageFileInput';
-
-const COUNTRY_CODES = [
-  { code: '+598', label: '+598 (Uruguay)' }, { code: '+57', label: '+57 (Colombia)' },
-  { code: '+56', label: '+56 (Chile)' },     { code: '+55', label: '+55 (Brasil)' },
-  { code: '+54', label: '+54 (Argentina)' }, { code: '+52', label: '+52 (México)' },
-  { code: '+51', label: '+51 (Perú)' },      { code: '+44', label: '+44 (Reino Unido)' },
-  { code: '+34', label: '+34 (España)' },    { code: '+1',  label: '+1 (EE.UU.)' },
-];
+import { CountrySelect, WhatsappField } from '@/app/components/CountryFields';
+import { DEFAULT_COUNTRY, buildPhone } from '@/app/lib/countries';
 
 export default function CreateVendorForm() {
   const router = useRouter();
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
-  const [countryCode, setCountryCode] = useState('+52');
+  const [country, setCountry] = useState(DEFAULT_COUNTRY);
+  const [dialCountry, setDialCountry] = useState(DEFAULT_COUNTRY);
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [logoFile, setLogoFile] = useState(null);
   const [slogan, setSlogan] = useState('');
@@ -41,7 +36,7 @@ export default function CreateVendorForm() {
     const res = await fetch('/api/admin/vendors', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, slug, whatsappPhone: `${countryCode}${whatsappNumber.replace(/\D/g, '')}`, slogan, tag1, tag2, email, password, plan, planExpiresAt }),
+      body: JSON.stringify({ name, slug, whatsappPhone: buildPhone(dialCountry, whatsappNumber), country, slogan, tag1, tag2, email, password, plan, planExpiresAt }),
     });
     const data = await res.json();
     if (!res.ok) { setMessage(data.error || 'Error al crear la tienda'); setIsSubmitting(false); return; }
@@ -55,7 +50,7 @@ export default function CreateVendorForm() {
     }
 
     setMessage('Tienda y usuario creados correctamente');
-    setName(''); setSlug(''); setCountryCode('+52'); setWhatsappNumber('');
+    setName(''); setSlug(''); setCountry(DEFAULT_COUNTRY); setDialCountry(DEFAULT_COUNTRY); setWhatsappNumber('');
     setLogoFile(null); setSlogan(''); setEmail(''); setPassword(''); setTag1(''); setTag2('');
     setIsSubmitting(false);
     router.refresh();
@@ -76,18 +71,8 @@ export default function CreateVendorForm() {
         <input className={F.input} value={slogan} onChange={(e) => setSlogan(e.target.value)} placeholder="Slogan de la tienda" />
       </div>
 
-      <div className="grid grid-cols-[160px_1fr] gap-3">
-        <div className={F.field}>
-          <label className={F.label}>País</label>
-          <select className={F.select} value={countryCode} onChange={(e) => setCountryCode(e.target.value)}>
-            {COUNTRY_CODES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
-          </select>
-        </div>
-        <div className={F.field}>
-          <label className={F.label}>WhatsApp</label>
-          <input className={F.input} value={whatsappNumber} onChange={(e) => setWhatsappNumber(e.target.value)} placeholder="6222334455" required />
-        </div>
-      </div>
+      <CountrySelect value={country} onChange={(code) => { setCountry(code); setDialCountry(code); }} />
+      <WhatsappField dialCountry={dialCountry} onDialCountryChange={setDialCountry} number={whatsappNumber} onNumberChange={setWhatsappNumber} />
 
       <div className="grid grid-cols-2 gap-3">
         <div className={F.field}>

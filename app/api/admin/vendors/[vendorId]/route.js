@@ -4,6 +4,7 @@ import { getUserSession } from '@/lib/auth/getSession';
 import bcrypt from 'bcrypt';
 import { Op } from 'sequelize';
 import db from '@/db/index.js';
+import { isCountryCode } from '@/app/lib/countries';
 import fs from 'fs';
 import path from 'path';
 import { uploadConfig } from '@/app/common/config.js';
@@ -17,12 +18,15 @@ export async function PUT(request, { params }) {
 
   const resolvedParams = await params;
   const body = await request.json();
-  const { name, slug, whatsappPhone, slogan, tag1, tag2, isActive, isOnline, email, newPassword, state, city, plan, planExpiresAt } = body;
+  const { name, slug, whatsappPhone, slogan, tag1, tag2, isActive, isOnline, email, newPassword, state, city, plan, planExpiresAt, country } = body;
   const vendorId = resolvedParams.vendorId;
   const slugRegex = /^[A-Za-z0-9-]+$/;
 
   if (!name || !slug || !whatsappPhone) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+  }
+  if (country !== undefined && !isCountryCode(country)) {
+    return NextResponse.json({ error: 'País inválido' }, { status: 400 });
   }
   if (plan !== undefined && !PLAN_KEYS.includes(plan)) {
     return NextResponse.json({ error: 'Plan inválido' }, { status: 400 });
@@ -65,8 +69,10 @@ export async function PUT(request, { params }) {
     vendor.tag2 = tag2;
     vendor.isActive = Boolean(isActive);
     vendor.isOnline = typeof isOnline === 'boolean' ? isOnline : vendor.isOnline;
-    vendor.state = state || null;
-    vendor.city = city || null;
+    if (country) vendor.country = country;
+    // Los cambios rápidos de la lista (activar/en línea) no mandan región: no se debe borrar.
+    if (state !== undefined) vendor.state = state || null;
+    if (city !== undefined) vendor.city = city || null;
     if (plan) vendor.plan = plan;
     if (plan || planExpiresAt !== undefined) {
       vendor.planExpiresAt = resolvePlanExpiry(vendor.plan, planExpiresAt, vendor.planExpiresAt);

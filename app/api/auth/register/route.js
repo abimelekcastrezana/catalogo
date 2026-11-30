@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isReservedSlug, RESERVED_SLUG_ERROR } from '@/app/lib/reserved-slugs';
 import bcrypt from 'bcrypt';
+import { DEFAULT_COUNTRY, isCountryCode } from '@/app/lib/countries';
 
 async function getDb() {
   const dbModule = await import('../../../../db/index.js');
@@ -11,12 +12,16 @@ async function getDb() {
 export async function POST(request) {
   const { Vendor, User } = await getDb();
   const body = await request.json();
-  const { email, password, vendorName, slug, whatsappPhone } = body;
+  const { email, password, vendorName, slug, whatsappPhone, country = DEFAULT_COUNTRY } = body;
   // El registro público siempre crea vendedores; los admin se asignan fuera de este endpoint.
   const userRole = 'vendor';
 
   if (!email || !password || !vendorName || !slug || !whatsappPhone) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+  }
+
+  if (!isCountryCode(country)) {
+    return NextResponse.json({ error: 'País inválido' }, { status: 400 });
   }
 
   const existingUser = await User.findOne({ where: { email } });
@@ -50,6 +55,7 @@ export async function POST(request) {
       name: vendorName,
       slug,
       whatsappPhone,
+      country,
     }, { transaction });
 
     const newUser = await User.create({

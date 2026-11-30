@@ -7,17 +7,11 @@ import { MapPin, Store, Search, ChevronDown, MessageCircle, X, Link2, ShoppingBa
 import { Badge } from '@/app/components/ui/badge';
 import { Button } from '@/app/components/ui/button';
 import OnlineIndicator from '@/app/components/OnlineIndicator';
-import { MX_STATES } from '@/app/lib/mx-regions';
+import { locationLabel } from '@/app/lib/countries';
 
 function logoSrc(logoUrl) {
   if (!logoUrl) return null;
   return logoUrl.startsWith('/') ? `/api/uploads${logoUrl.replace(/^\/uploads\/?/, '/')}` : logoUrl;
-}
-
-function regionLabel(vendor) {
-  if (vendor.city && vendor.state) return `${vendor.city}, ${vendor.state}`;
-  if (vendor.state) return vendor.state;
-  return null;
 }
 
 // Chips con canto inferior: mismo lenguaje que los botones con volumen.
@@ -28,11 +22,30 @@ const CHIP_ON =
 const CHIP_OFF =
   'border-[var(--border-strong)] bg-[var(--card)] text-[var(--text)] shadow-[0_2px_0_0_var(--border-strong)] hover:bg-[var(--accent-soft)]';
 
+function FilterSelect({ label, allLabel, value, options, onChange }) {
+  return (
+    <div className="relative flex-shrink-0">
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${CHIP} ${value ? CHIP_ON : CHIP_OFF} cursor-pointer appearance-none pr-9`}
+      >
+        <option value="">{allLabel}</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>{o.label}</option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2" strokeWidth={2} aria-hidden="true" />
+    </div>
+  );
+}
+
 /* ── Tarjeta de tienda: un clic y entras al catálogo ── */
 function VendorCard({ vendor }) {
   const logo = logoSrc(vendor.logoUrl);
   const tags = [vendor.tag1, vendor.tag2].filter(Boolean);
-  const location = regionLabel(vendor);
+  const location = locationLabel(vendor);
 
   return (
     <Link
@@ -82,14 +95,15 @@ function VendorCard({ vendor }) {
 }
 
 /* ── Main ── */
-export default function HomeClient({ vendors, total, page, tags, search, region, whatsappPhone }) {
+export default function HomeClient({ vendors, total, page, tags, search, region, country, countries, states, whatsappPhone }) {
   const router = useRouter();
   const [query, setQuery] = useState(search || '');
 
   // Cambiar filtros reinicia la paginación; "Cargar más" sube ?page= sin saltar al inicio
-  const go = ({ q = search, r = region, p = 1 } = {}) => {
+  const go = ({ q = search, r = region, c = country, p = 1 } = {}) => {
     const params = new URLSearchParams();
     if (q) params.set('search', q);
+    if (c) params.set('country', c);
     if (r) params.set('region', r);
     if (p > 1) params.set('page', String(p));
     const qs = params.toString();
@@ -103,9 +117,12 @@ export default function HomeClient({ vendors, total, page, tags, search, region,
     go({ q: query.trim() });
   };
 
-  const hasFilters = Boolean(search || region);
+  const hasFilters = Boolean(search || region || country);
   const activeTag = tags.find((t) => t.toLowerCase() === search);
-  const regionName = MX_STATES.find((s) => s.toLowerCase() === region);
+  const regionName = states.find((s) => s.toLowerCase() === region);
+  const placeName = regionName || countries.find((c) => c.code === country)?.name;
+  // Con tiendas en un solo país, el filtro de país no aporta.
+  const showCountryFilter = countries.length > 1 || Boolean(country);
 
   const ctaHref = whatsappPhone
     ? `https://wa.me/${whatsappPhone}?text=${encodeURIComponent('Hola, quiero crear mi tienda en TiendaTap')}`
@@ -148,22 +165,26 @@ export default function HomeClient({ vendors, total, page, tags, search, region,
         </form>
       </section>
 
-      {/* Filtros rápidos: estado + etiquetas existentes */}
+      {/* Filtros rápidos: país, estado y etiquetas existentes */}
       <section aria-label="Filtros" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1.5 pt-0.5">
-        <div className="relative flex-shrink-0">
-          <select
-            aria-label="Filtrar por estado"
+        {showCountryFilter && (
+          <FilterSelect
+            label="Filtrar por país"
+            allLabel="Todos los países"
+            value={country}
+            options={countries.map((c) => ({ value: c.code, label: c.name }))}
+            onChange={(c) => go({ c, r: '' })}
+          />
+        )}
+        {states.length > 0 && (
+          <FilterSelect
+            label="Filtrar por estado"
+            allLabel="Todos los estados"
             value={region}
-            onChange={(e) => go({ r: e.target.value })}
-            className={`${CHIP} ${region ? CHIP_ON : CHIP_OFF} cursor-pointer appearance-none pr-9`}
-          >
-            <option value="">Todos los estados</option>
-            {MX_STATES.map((s) => (
-              <option key={s} value={s.toLowerCase()}>{s}</option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2" strokeWidth={2} aria-hidden="true" />
-        </div>
+            options={states.map((s) => ({ value: s.toLowerCase(), label: s }))}
+            onChange={(r) => go({ r })}
+          />
+        )}
 
         {tags.map((tag) => {
           const active = tag.toLowerCase() === search;
@@ -185,7 +206,7 @@ export default function HomeClient({ vendors, total, page, tags, search, region,
       <div className="flex flex-wrap items-center gap-2">
         <p className="m-0 text-sm font-bold text-[var(--muted)] tabular-nums" aria-live="polite">
           {total} tienda{total !== 1 ? 's' : ''}
-          {regionName ? ` en ${regionName}` : ''}
+          {placeName ? ` en ${placeName}` : ''}
           {search && !activeTag ? ` para “${search}”` : ''}
         </p>
         {hasFilters && (

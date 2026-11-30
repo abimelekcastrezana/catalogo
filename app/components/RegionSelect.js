@@ -1,38 +1,40 @@
 'use client';
 
-import { useState } from 'react';
+import { useId } from 'react';
 import { MX_STATES, MX_MUNICIPALITIES } from '@/app/lib/mx-regions';
 import * as F from '@/app/lib/form-styles';
 
-export default function RegionSelect({ state: initialState = '', city: initialCity = '', onStateChange, onCityChange }) {
-  const [state, setState] = useState(initialState);
-  const [city, setCity] = useState(initialCity);
+// México usa listas de estado y municipio; el resto de países, texto libre.
+export default function RegionSelect({ country, state = '', city = '', onStateChange, onCityChange }) {
+  const id = useId();
 
-  const municipalities = state ? (MX_MUNICIPALITIES[state] || []) : [];
+  if (country !== 'MX') {
+    return (
+      <div className="grid sm:grid-cols-2 gap-3">
+        <div className={F.field}>
+          <label htmlFor={`${id}-state`} className={F.label}>Estado o provincia <span className={F.hint}>(opcional)</span></label>
+          <input id={`${id}-state`} name="state" autoComplete="address-level1" className={F.input} value={state} maxLength={80} onChange={(e) => onStateChange(e.target.value)} />
+        </div>
+        <div className={F.field}>
+          <label htmlFor={`${id}-city`} className={F.label}>Ciudad <span className={F.hint}>(opcional)</span></label>
+          <input id={`${id}-city`} name="city" autoComplete="address-level2" className={F.input} value={city} maxLength={80} onChange={(e) => onCityChange(e.target.value)} />
+        </div>
+      </div>
+    );
+  }
 
-  const handleStateChange = (e) => {
-    const val = e.target.value;
-    setState(val);
-    setCity('');
-    onStateChange?.(val);
-    onCityChange?.('');
-  };
-
-  const handleCityChange = (e) => {
-    const val = e.target.value;
-    setCity(val);
-    onCityChange?.(val);
-  };
+  const municipalities = MX_MUNICIPALITIES[state] || [];
 
   return (
     <div className="grid sm:grid-cols-2 gap-3">
       <div className={F.field}>
-        <label className={F.label}>Estado</label>
+        <label htmlFor={`${id}-state`} className={F.label}>Estado</label>
         <select
+          id={`${id}-state`}
           name="state"
           className={F.select}
           value={state}
-          onChange={handleStateChange}
+          onChange={(e) => { onStateChange(e.target.value); onCityChange(''); }}
         >
           <option value="">Sin especificar</option>
           {MX_STATES.map((s) => (
@@ -41,12 +43,13 @@ export default function RegionSelect({ state: initialState = '', city: initialCi
         </select>
       </div>
       <div className={F.field}>
-        <label className={F.label}>Municipio <span className={F.hint}>(opcional)</span></label>
+        <label htmlFor={`${id}-city`} className={F.label}>Municipio <span className={F.hint}>(opcional)</span></label>
         <select
+          id={`${id}-city`}
           name="city"
           className={F.select}
           value={city}
-          onChange={handleCityChange}
+          onChange={(e) => onCityChange(e.target.value)}
           disabled={!state}
         >
           <option value="">

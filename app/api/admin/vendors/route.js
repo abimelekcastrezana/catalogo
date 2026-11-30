@@ -3,6 +3,7 @@ import { isReservedSlug, RESERVED_SLUG_ERROR } from '@/app/lib/reserved-slugs';
 import { getUserSession } from '@/lib/auth/getSession';
 import bcrypt from 'bcrypt';
 import db from '@/db/index.js';
+import { DEFAULT_COUNTRY, isCountryCode } from '@/app/lib/countries';
 import { PLAN_KEYS, DEFAULT_PLAN, isValidDateOnly, resolvePlanExpiry } from '@/app/lib/plans';
 
 export async function POST(request) {
@@ -12,11 +13,14 @@ export async function POST(request) {
   }
 
   const body = await request.json();
-  const { name, slug, whatsappPhone, slogan, tag1, tag2, email, password, plan = DEFAULT_PLAN, planExpiresAt } = body;
+  const { name, slug, whatsappPhone, slogan, tag1, tag2, email, password, plan = DEFAULT_PLAN, planExpiresAt, country = DEFAULT_COUNTRY } = body;
 
   const slugRegex = /^[A-Za-z0-9-]+$/;
   if (!name || !slug || !whatsappPhone || !email || !password) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+  }
+  if (!isCountryCode(country)) {
+    return NextResponse.json({ error: 'País inválido' }, { status: 400 });
   }
   if (!PLAN_KEYS.includes(plan)) {
     return NextResponse.json({ error: 'Plan inválido' }, { status: 400 });
@@ -44,7 +48,7 @@ export async function POST(request) {
 
   const transaction = await db.sequelize.transaction();
   try {
-    const vendor = await db.Vendor.create({ name, slug, whatsappPhone, slogan, tag1, tag2, plan, planExpiresAt: resolvePlanExpiry(plan, planExpiresAt), isActive: true }, { transaction });
+    const vendor = await db.Vendor.create({ name, slug, whatsappPhone, country, slogan, tag1, tag2, plan, planExpiresAt: resolvePlanExpiry(plan, planExpiresAt), isActive: true }, { transaction });
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await db.User.create({ email, password: hashedPassword, vendorId: vendor.id, role: 'vendor' }, { transaction });
     await transaction.commit();

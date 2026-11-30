@@ -1,0 +1,305 @@
+// Países y ladas telefónicas. [ISO 3166-1 alfa-2, nombre en español, lada].
+// Generado desde libphonenumber-js (ladas) e Intl.DisplayNames (nombres). Queda fijo en el código
+// para que servidor y navegador muestren exactamente lo mismo y no sumar una dependencia.
+const ROWS = [
+  ['AF', 'Afganistán', '+93'],
+  ['AL', 'Albania', '+355'],
+  ['DE', 'Alemania', '+49'],
+  ['AD', 'Andorra', '+376'],
+  ['AO', 'Angola', '+244'],
+  ['AI', 'Anguila', '+1'],
+  ['AG', 'Antigua y Barbuda', '+1'],
+  ['SA', 'Arabia Saudita', '+966'],
+  ['DZ', 'Argelia', '+213'],
+  ['AR', 'Argentina', '+54'],
+  ['AM', 'Armenia', '+374'],
+  ['AW', 'Aruba', '+297'],
+  ['AU', 'Australia', '+61'],
+  ['AT', 'Austria', '+43'],
+  ['AZ', 'Azerbaiyán', '+994'],
+  ['BS', 'Bahamas', '+1'],
+  ['BD', 'Bangladés', '+880'],
+  ['BB', 'Barbados', '+1'],
+  ['BH', 'Baréin', '+973'],
+  ['BE', 'Bélgica', '+32'],
+  ['BZ', 'Belice', '+501'],
+  ['BJ', 'Benín', '+229'],
+  ['BM', 'Bermudas', '+1'],
+  ['BY', 'Bielorrusia', '+375'],
+  ['BO', 'Bolivia', '+591'],
+  ['BA', 'Bosnia y Herzegovina', '+387'],
+  ['BW', 'Botsuana', '+267'],
+  ['BR', 'Brasil', '+55'],
+  ['BN', 'Brunéi', '+673'],
+  ['BG', 'Bulgaria', '+359'],
+  ['BF', 'Burkina Faso', '+226'],
+  ['BI', 'Burundi', '+257'],
+  ['BT', 'Bután', '+975'],
+  ['CV', 'Cabo Verde', '+238'],
+  ['KH', 'Camboya', '+855'],
+  ['CM', 'Camerún', '+237'],
+  ['CA', 'Canadá', '+1'],
+  ['BQ', 'Caribe neerlandés', '+599'],
+  ['QA', 'Catar', '+974'],
+  ['TD', 'Chad', '+235'],
+  ['CZ', 'Chequia', '+420'],
+  ['CL', 'Chile', '+56'],
+  ['CN', 'China', '+86'],
+  ['CY', 'Chipre', '+357'],
+  ['VA', 'Ciudad del Vaticano', '+39'],
+  ['CO', 'Colombia', '+57'],
+  ['KM', 'Comoras', '+269'],
+  ['KP', 'Corea del Norte', '+850'],
+  ['KR', 'Corea del Sur', '+82'],
+  ['CR', 'Costa Rica', '+506'],
+  ['CI', 'Côte d’Ivoire', '+225'],
+  ['HR', 'Croacia', '+385'],
+  ['CU', 'Cuba', '+53'],
+  ['CW', 'Curazao', '+599'],
+  ['DK', 'Dinamarca', '+45'],
+  ['DM', 'Dominica', '+1'],
+  ['EC', 'Ecuador', '+593'],
+  ['EG', 'Egipto', '+20'],
+  ['SV', 'El Salvador', '+503'],
+  ['AE', 'Emiratos Árabes Unidos', '+971'],
+  ['ER', 'Eritrea', '+291'],
+  ['SK', 'Eslovaquia', '+421'],
+  ['SI', 'Eslovenia', '+386'],
+  ['ES', 'España', '+34'],
+  ['US', 'Estados Unidos', '+1'],
+  ['EE', 'Estonia', '+372'],
+  ['SZ', 'Eswatini', '+268'],
+  ['ET', 'Etiopía', '+251'],
+  ['PH', 'Filipinas', '+63'],
+  ['FI', 'Finlandia', '+358'],
+  ['FJ', 'Fiyi', '+679'],
+  ['FR', 'Francia', '+33'],
+  ['GA', 'Gabón', '+241'],
+  ['GM', 'Gambia', '+220'],
+  ['GE', 'Georgia', '+995'],
+  ['GH', 'Ghana', '+233'],
+  ['GI', 'Gibraltar', '+350'],
+  ['GD', 'Granada', '+1'],
+  ['GR', 'Grecia', '+30'],
+  ['GL', 'Groenlandia', '+299'],
+  ['GP', 'Guadalupe', '+590'],
+  ['GU', 'Guam', '+1'],
+  ['GT', 'Guatemala', '+502'],
+  ['GF', 'Guayana Francesa', '+594'],
+  ['GG', 'Guernsey', '+44'],
+  ['GN', 'Guinea', '+224'],
+  ['GQ', 'Guinea Ecuatorial', '+240'],
+  ['GW', 'Guinea-Bisáu', '+245'],
+  ['GY', 'Guyana', '+592'],
+  ['HT', 'Haití', '+509'],
+  ['HN', 'Honduras', '+504'],
+  ['HU', 'Hungría', '+36'],
+  ['IN', 'India', '+91'],
+  ['ID', 'Indonesia', '+62'],
+  ['IQ', 'Irak', '+964'],
+  ['IR', 'Irán', '+98'],
+  ['IE', 'Irlanda', '+353'],
+  ['IM', 'Isla de Man', '+44'],
+  ['CX', 'Isla de Navidad', '+61'],
+  ['NF', 'Isla Norfolk', '+672'],
+  ['IS', 'Islandia', '+354'],
+  ['AX', 'Islas Åland', '+358'],
+  ['KY', 'Islas Caimán', '+1'],
+  ['CC', 'Islas Cocos', '+61'],
+  ['CK', 'Islas Cook', '+682'],
+  ['FO', 'Islas Feroe', '+298'],
+  ['FK', 'Islas Malvinas', '+500'],
+  ['MP', 'Islas Marianas del Norte', '+1'],
+  ['MH', 'Islas Marshall', '+692'],
+  ['SB', 'Islas Salomón', '+677'],
+  ['TC', 'Islas Turcas y Caicos', '+1'],
+  ['VG', 'Islas Vírgenes Británicas', '+1'],
+  ['VI', 'Islas Vírgenes de EE. UU.', '+1'],
+  ['IL', 'Israel', '+972'],
+  ['IT', 'Italia', '+39'],
+  ['JM', 'Jamaica', '+1'],
+  ['JP', 'Japón', '+81'],
+  ['JE', 'Jersey', '+44'],
+  ['JO', 'Jordania', '+962'],
+  ['KZ', 'Kazajistán', '+7'],
+  ['KE', 'Kenia', '+254'],
+  ['KG', 'Kirguistán', '+996'],
+  ['KI', 'Kiribati', '+686'],
+  ['XK', 'Kosovo', '+383'],
+  ['KW', 'Kuwait', '+965'],
+  ['LA', 'Laos', '+856'],
+  ['LS', 'Lesoto', '+266'],
+  ['LV', 'Letonia', '+371'],
+  ['LB', 'Líbano', '+961'],
+  ['LR', 'Liberia', '+231'],
+  ['LY', 'Libia', '+218'],
+  ['LI', 'Liechtenstein', '+423'],
+  ['LT', 'Lituania', '+370'],
+  ['LU', 'Luxemburgo', '+352'],
+  ['MK', 'Macedonia del Norte', '+389'],
+  ['MG', 'Madagascar', '+261'],
+  ['MY', 'Malasia', '+60'],
+  ['MW', 'Malaui', '+265'],
+  ['MV', 'Maldivas', '+960'],
+  ['ML', 'Mali', '+223'],
+  ['MT', 'Malta', '+356'],
+  ['MA', 'Marruecos', '+212'],
+  ['MQ', 'Martinica', '+596'],
+  ['MU', 'Mauricio', '+230'],
+  ['MR', 'Mauritania', '+222'],
+  ['YT', 'Mayotte', '+262'],
+  ['MX', 'México', '+52'],
+  ['FM', 'Micronesia', '+691'],
+  ['MD', 'Moldavia', '+373'],
+  ['MC', 'Mónaco', '+377'],
+  ['MN', 'Mongolia', '+976'],
+  ['ME', 'Montenegro', '+382'],
+  ['MS', 'Montserrat', '+1'],
+  ['MZ', 'Mozambique', '+258'],
+  ['MM', 'Myanmar (Birmania)', '+95'],
+  ['NA', 'Namibia', '+264'],
+  ['NR', 'Nauru', '+674'],
+  ['NP', 'Nepal', '+977'],
+  ['NI', 'Nicaragua', '+505'],
+  ['NE', 'Níger', '+227'],
+  ['NG', 'Nigeria', '+234'],
+  ['NU', 'Niue', '+683'],
+  ['NO', 'Noruega', '+47'],
+  ['NC', 'Nueva Caledonia', '+687'],
+  ['NZ', 'Nueva Zelanda', '+64'],
+  ['OM', 'Omán', '+968'],
+  ['NL', 'Países Bajos', '+31'],
+  ['PK', 'Pakistán', '+92'],
+  ['PW', 'Palaos', '+680'],
+  ['PA', 'Panamá', '+507'],
+  ['PG', 'Papúa Nueva Guinea', '+675'],
+  ['PY', 'Paraguay', '+595'],
+  ['PE', 'Perú', '+51'],
+  ['PF', 'Polinesia Francesa', '+689'],
+  ['PL', 'Polonia', '+48'],
+  ['PT', 'Portugal', '+351'],
+  ['PR', 'Puerto Rico', '+1'],
+  ['HK', 'RAE de Hong Kong (China)', '+852'],
+  ['MO', 'RAE de Macao (China)', '+853'],
+  ['GB', 'Reino Unido', '+44'],
+  ['CF', 'República Centroafricana', '+236'],
+  ['CG', 'República del Congo', '+242'],
+  ['CD', 'República Democrática del Congo', '+243'],
+  ['DO', 'República Dominicana', '+1'],
+  ['RE', 'Reunión', '+262'],
+  ['RW', 'Ruanda', '+250'],
+  ['RO', 'Rumania', '+40'],
+  ['RU', 'Rusia', '+7'],
+  ['EH', 'Sáhara Occidental', '+212'],
+  ['WS', 'Samoa', '+685'],
+  ['AS', 'Samoa Americana', '+1'],
+  ['BL', 'San Bartolomé', '+590'],
+  ['KN', 'San Cristóbal y Nieves', '+1'],
+  ['SM', 'San Marino', '+378'],
+  ['MF', 'San Martín', '+590'],
+  ['PM', 'San Pedro y Miquelón', '+508'],
+  ['VC', 'San Vicente y las Granadinas', '+1'],
+  ['SH', 'Santa Elena', '+290'],
+  ['LC', 'Santa Lucía', '+1'],
+  ['ST', 'Santo Tomé y Príncipe', '+239'],
+  ['SN', 'Senegal', '+221'],
+  ['RS', 'Serbia', '+381'],
+  ['SC', 'Seychelles', '+248'],
+  ['SL', 'Sierra Leona', '+232'],
+  ['SG', 'Singapur', '+65'],
+  ['SX', 'Sint Maarten', '+1'],
+  ['SY', 'Siria', '+963'],
+  ['SO', 'Somalia', '+252'],
+  ['LK', 'Sri Lanka', '+94'],
+  ['ZA', 'Sudáfrica', '+27'],
+  ['SD', 'Sudán', '+249'],
+  ['SS', 'Sudán del Sur', '+211'],
+  ['SE', 'Suecia', '+46'],
+  ['CH', 'Suiza', '+41'],
+  ['SR', 'Surinam', '+597'],
+  ['SJ', 'Svalbard y Jan Mayen', '+47'],
+  ['TH', 'Tailandia', '+66'],
+  ['TW', 'Taiwán', '+886'],
+  ['TZ', 'Tanzania', '+255'],
+  ['TJ', 'Tayikistán', '+992'],
+  ['IO', 'Territorio Británico del Océano Índico', '+246'],
+  ['PS', 'Territorios Palestinos', '+970'],
+  ['TL', 'Timor Oriental', '+670'],
+  ['TG', 'Togo', '+228'],
+  ['TK', 'Tokelau', '+690'],
+  ['TO', 'Tonga', '+676'],
+  ['TT', 'Trinidad y Tobago', '+1'],
+  ['TN', 'Túnez', '+216'],
+  ['TM', 'Turkmenistán', '+993'],
+  ['TR', 'Turquía', '+90'],
+  ['TV', 'Tuvalu', '+688'],
+  ['UA', 'Ucrania', '+380'],
+  ['UG', 'Uganda', '+256'],
+  ['UY', 'Uruguay', '+598'],
+  ['UZ', 'Uzbekistán', '+998'],
+  ['VU', 'Vanuatu', '+678'],
+  ['VE', 'Venezuela', '+58'],
+  ['VN', 'Vietnam', '+84'],
+  ['WF', 'Wallis y Futuna', '+681'],
+  ['YE', 'Yemen', '+967'],
+  ['DJ', 'Yibuti', '+253'],
+  ['ZM', 'Zambia', '+260'],
+  ['ZW', 'Zimbabue', '+263'],
+];
+
+export const DEFAULT_COUNTRY = 'MX';
+
+export const COUNTRIES = ROWS.map(([code, name, dial]) => ({ code, name, dial }));
+
+// Se muestran primero en los selectores.
+const FREQUENT_CODES = ['MX', 'US', 'CO', 'AR', 'PE', 'CL', 'EC', 'GT', 'ES'];
+export const FREQUENT_COUNTRIES = FREQUENT_CODES.map((code) => COUNTRIES.find((c) => c.code === code));
+
+// Varios países comparten lada: sin más datos, el número se atribuye al principal.
+const MAIN_BY_DIAL = {
+  '+1': 'US', '+7': 'RU', '+39': 'IT', '+44': 'GB', '+47': 'NO', '+61': 'AU',
+  '+212': 'MA', '+262': 'RE', '+290': 'SH', '+358': 'FI', '+590': 'GP', '+599': 'CW',
+};
+
+const BY_CODE = new Map(COUNTRIES.map((c) => [c.code, c]));
+
+export const isCountryCode = (code) => BY_CODE.has(code);
+export const getCountry = (code) => BY_CODE.get(code) || BY_CODE.get(DEFAULT_COUNTRY);
+export const countryName = (code) => getCountry(code).name;
+
+// "Ciudad, Estado" y, fuera de México, también el país.
+export function locationLabel({ city, state, country = DEFAULT_COUNTRY }) {
+  const parts = [city, state];
+  if (country !== DEFAULT_COUNTRY) parts.push(countryName(country));
+  return parts.filter(Boolean).join(', ') || null;
+}
+
+export function buildPhone(dialCountry, number) {
+  return `${getCountry(dialCountry).dial}${String(number || '').replace(/\D/g, '')}`;
+}
+
+// Separa un teléfono guardado en { dialCountry, number } para los formularios.
+// storeCountry desempata las ladas compartidas (+1 de Canadá no debe volverse EE.UU.).
+export function splitPhone(phone, storeCountry = DEFAULT_COUNTRY) {
+  const raw = String(phone || '').trim();
+  const digits = raw.replace(/\D/g, '');
+  const store = getCountry(storeCountry);
+  const storeDial = store.dial.slice(1);
+
+  // Sin "+" no hay lada confiable: es un número local, salvo que ya traiga la lada de la tienda.
+  if (!raw.startsWith('+')) {
+    const hasDial = digits.length > 10 && digits.startsWith(storeDial);
+    return { dialCountry: store.code, number: hasDial ? digits.slice(storeDial.length) : digits };
+  }
+
+  if (digits.startsWith(storeDial)) {
+    return { dialCountry: store.code, number: digits.slice(storeDial.length) };
+  }
+  // Las ladas miden de 1 a 3 dígitos y ninguna es prefijo de otra.
+  for (const length of [3, 2, 1]) {
+    const dial = `+${digits.slice(0, length)}`;
+    const match = BY_CODE.get(MAIN_BY_DIAL[dial]) || COUNTRIES.find((c) => c.dial === dial);
+    if (match) return { dialCountry: match.code, number: digits.slice(length) };
+  }
+  return { dialCountry: store.code, number: digits };
+}
