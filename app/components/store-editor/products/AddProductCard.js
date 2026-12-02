@@ -19,21 +19,23 @@ export default function AddProductCard({ vendorId, categories, apiBase = '/api/v
         variant="outline"
         onClick={() => setKind('product')}
         disabled={atLimit}
-        title={atLimit ? productLimitMessage(plan) : undefined}
-        className="gap-2"
+        title={atLimit ? productLimitMessage(plan) : 'Crear producto'}
+        aria-label="Crear producto"
+        className="gap-2 w-11 px-0 sm:w-auto sm:px-5"
       >
         <Plus aria-hidden="true" />
-        Crear producto
+        <span className="hidden sm:inline">Crear producto</span>
       </Button>
       <Button
         variant="outline"
         onClick={() => setKind('card')}
         disabled={atLimit}
-        title={atLimit ? productLimitMessage(plan) : undefined}
-        className="gap-2"
+        title={atLimit ? productLimitMessage(plan) : 'Crear suscripción'}
+        aria-label="Crear suscripción"
+        className="gap-2 w-11 px-0 sm:w-auto sm:px-5"
       >
         <Ticket aria-hidden="true" />
-        Crear suscripción
+        <span className="hidden sm:inline">Crear suscripción</span>
       </Button>
 
       <Sheet open={open} onOpenChange={(v) => !v && setKind(null)}>

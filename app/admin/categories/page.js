@@ -90,7 +90,7 @@ export default async function AdminCategoriesPage({ searchParams }) {
                       <p className="text-xs text-[var(--muted)] m-0">/{category.slug} · {category.Vendor?.name || 'N/A'}</p>
                     </div>
                     <Link href={`/admin/categories/${category.id}`}>
-                      <Button variant="outline" size="sm">Editar</Button>
+                      <Button variant="ghost" size="sm">Editar</Button>
                     </Link>
                   </li>
                 ))}

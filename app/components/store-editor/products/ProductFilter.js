@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 export default function ProductFilter({ categories }) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const pathname = usePathname();
   const currentCategory = searchParams.get('categoryId') || '';
   const [categoryId, setCategoryId] = useState(currentCategory);
 
@@ -17,7 +18,7 @@ export default function ProductFilter({ categories }) {
     if (categoryId) { params.set('categoryId', categoryId); } else { params.delete('categoryId'); }
     params.delete('page');
     const queryString = params.toString();
-    router.push(`/dashboard/products${queryString ? `?${queryString}` : ''}`);
+    router.push(`${pathname}${queryString ? `?${queryString}` : ''}`);
   };
 
   return (

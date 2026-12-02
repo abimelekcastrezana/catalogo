@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as F from '@/app/lib/form-styles';
 
-export default function AddVendorCategoryForm({ vendorId }) {
+// role 'admin' crea vía /api/admin/categories; 'vendor' vía su propia ruta (validada contra su sesión).
+export default function AddCategoryForm({ vendorId, role = 'vendor' }) {
   const router = useRouter();
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
@@ -16,10 +17,11 @@ export default function AddVendorCategoryForm({ vendorId }) {
     if (isSubmitting) return;
     if (!/^[A-Za-z0-9-]+$/.test(slug)) { setMessage('Slug inválido. Solo letras, números y guiones.'); return; }
     setIsSubmitting(true);
-    const res = await fetch('/api/admin/categories', {
+    const isAdmin = role === 'admin';
+    const res = await fetch(isAdmin ? '/api/admin/categories' : `/api/vendors/${vendorId}/categories`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ vendorId, name, slug }),
+      body: JSON.stringify(isAdmin ? { vendorId, name, slug } : { name, slug }),
     });
     const data = await res.json();
     if (!res.ok) { setMessage(data.error || 'Error creando categoría'); setIsSubmitting(false); return; }

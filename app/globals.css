@@ -186,17 +186,18 @@ img { max-width: 100%; display: block; }
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  border: 2px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, transform 100ms ease-out;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  transition: color 150ms ease-out, transform 100ms ease-out;
 }
+.icon-btn:hover, .icon-btn:focus-visible, .icon-btn:active { color: var(--accent-text); }
 .icon-btn svg { width: 18px; height: 18px; }
 .icon-btn:active { transform: scale(0.96); }
+.icon-btn--danger:focus-visible, .icon-btn--danger:active { color: var(--danger); }
 .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
 @media (hover: hover) {
-  .icon-btn:hover { background: var(--accent-soft); }
-  .icon-btn--danger:hover { background: var(--danger-fill); border-color: var(--danger-fill); color: #fff; }
+  .icon-btn--danger:hover { color: var(--danger); }
 }
 
 /* ── Layout ─────────────────────────────────────────────────── */

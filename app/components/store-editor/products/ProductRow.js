@@ -421,11 +421,11 @@ export default function ProductRow({ product, vendorId, categories, apiBase = '/
 
         {/* Actions */}
         <CardFooter className="p-4 pt-0 flex gap-2 flex-wrap">
-          <Button variant="outline" size="sm" className="flex-1" onClick={() => setEditOpen(true)}>
+          <Button variant="ghost" size="sm" className="flex-1" onClick={() => setEditOpen(true)}>
             Editar
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={duplicateProduct}
             disabled={duplicating}

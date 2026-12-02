@@ -235,7 +235,7 @@ export default async function VendorPublicPage({ params, searchParams }) {
           <div className="flex items-center justify-center gap-3 flex-wrap">
             {pageToFetch > 1 && (
               <Link href={buildPageHref(pageToFetch - 1)}>
-                <Button variant="outline" size="sm"><ArrowLeft aria-hidden="true" /> Anterior</Button>
+                <Button variant="ghost" size="sm"><ArrowLeft aria-hidden="true" /> Anterior</Button>
               </Link>
             )}
             <span className="text-sm font-bold text-[var(--muted)] tabular-nums">
@@ -243,7 +243,7 @@ export default async function VendorPublicPage({ params, searchParams }) {
             </span>
             {pageToFetch < totalPages && (
               <Link href={buildPageHref(pageToFetch + 1)}>
-                <Button variant="outline" size="sm">Siguiente <ArrowRight aria-hidden="true" /></Button>
+                <Button variant="ghost" size="sm">Siguiente <ArrowRight aria-hidden="true" /></Button>
               </Link>
             )}
           </div>

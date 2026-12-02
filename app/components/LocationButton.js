@@ -26,7 +26,7 @@ export default function LocationButton({ label }) {
     <div className="relative" ref={ref}>
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         size="sm"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}

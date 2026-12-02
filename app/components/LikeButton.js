@@ -68,13 +68,13 @@ export default function LikeButton({ slug, initialCount = 0 }) {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="ghost"
       size="sm"
       onClick={handleClick}
       disabled={loading}
       aria-pressed={liked}
       aria-label={liked ? 'Quitar like a esta tienda' : 'Dar like a esta tienda'}
-      className={liked ? 'text-[var(--danger)]' : 'text-[var(--muted)]'}
+      className={liked ? 'text-[var(--danger)] hover:text-[var(--danger)]' : undefined}
     >
       <Heart
         aria-hidden="true"
