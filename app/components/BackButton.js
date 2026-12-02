@@ -1,9 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
+import { iconActionClass } from '@/app/components/iconActionClass';
 import { Button } from '@/app/components/ui/button';
 
-export default function BackButton({ fallback = '/admin' }) {
+export default function BackButton({ fallback = '/admin', compact = false }) {
   const router = useRouter();
 
   const handleBack = () => {
@@ -15,8 +17,17 @@ export default function BackButton({ fallback = '/admin' }) {
   };
 
   return (
-    <Button type="button" variant="outline" onClick={handleBack}>
-      Volver
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={handleBack}
+      {...(compact && { 'aria-label': 'Volver', title: 'Volver', className: iconActionClass })}
+    >
+      {compact ? (
+        <>
+          <ArrowLeft aria-hidden="true" />
+        </>
+      ) : 'Volver'}
     </Button>
   );
 }

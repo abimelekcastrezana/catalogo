@@ -126,7 +126,7 @@ export default function VendorCard({ vendor }) {
 
       {/* Actions */}
       <div className="px-4 pb-4 flex gap-2 flex-wrap">
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="ghost" size="sm">
           <a href={`/admin/vendors/${vendor.id}`}>
             Editar <ChevronRight aria-hidden="true" />
           </a>

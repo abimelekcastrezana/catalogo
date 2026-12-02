@@ -7,9 +7,9 @@ import { thumbPath, uploadUrl } from '@/app/lib/images';
 
 // Chips con canto inferior (mismo lenguaje que los botones con volumen).
 // El estado seleccionado se distingue por color de relleno + borde + texto, no solo por color.
-const CHIP = 'inline-flex h-10 items-center rounded-lg border-2 px-4 text-sm font-bold whitespace-nowrap transition-[background-color,border-color,box-shadow,transform] duration-100 ease-out active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-const CHIP_ON = 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent-text)] shadow-[0_2px_0_0_var(--accent)]';
-const CHIP_OFF = 'border-[var(--border-strong)] bg-[var(--card)] text-[var(--text)] shadow-[0_2px_0_0_var(--border-strong)] hover:bg-[var(--accent-soft)]';
+const CHIP = 'inline-flex h-11 items-center border-b-2 bg-transparent px-2 text-sm whitespace-nowrap transition-colors duration-100 ease-out hover:text-[var(--accent-text)] active:text-[var(--accent-text)] focus-visible:outline-none focus-visible:text-[var(--accent-text)] focus-visible:ring-2 focus-visible:ring-ring';
+const CHIP_ON = 'border-[var(--accent)] font-extrabold text-[var(--accent-text)]';
+const CHIP_OFF = 'border-transparent font-bold text-[var(--muted)]';
 
 const SORT_LABELS = {
   '': 'Relevancia',
@@ -124,7 +124,7 @@ export default function CategoryFilterBar({ vendorSlug, categories, currentCateg
         </div>
       </form>
 
-      <div className="flex gap-2 overflow-x-auto pb-1.5 -mx-1 px-1 pt-0.5">
+      <div className="flex gap-3 overflow-x-auto -mx-1 px-1">
         {categories.length > 0 && (
           <button
             type="button"
@@ -145,18 +145,18 @@ export default function CategoryFilterBar({ vendorSlug, categories, currentCateg
             value={currentSort || ''}
             onChange={handleSortChange}
             aria-label="Ordenar productos"
-            className={`${CHIP} ${CHIP_OFF} appearance-none pr-9 cursor-pointer`}
+            className={`${CHIP} ${CHIP_OFF} appearance-none pr-7 cursor-pointer`}
           >
             {Object.entries(SORT_LABELS).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" strokeWidth={2} aria-hidden="true" />
+          <ChevronDown className="pointer-events-none absolute right-1 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" strokeWidth={2} aria-hidden="true" />
         </div>
       </div>
 
       {filtersOpen && categories.length > 0 && (
-        <div className="anim-pop-in flex gap-2 overflow-x-auto pb-1.5 -mx-1 px-1 pt-0.5">
+        <div className="anim-pop-in flex gap-3 overflow-x-auto -mx-1 px-1">
           <a
             href={buildHref({ categoryId: '' })}
             aria-current={!currentCategoryId ? 'true' : undefined}

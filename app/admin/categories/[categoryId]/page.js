@@ -33,7 +33,7 @@ export default async function AdminCategoryEditPage({ params }) {
         <Card className="border-[var(--border)] bg-[var(--surface)]">
           <CardContent className="pt-6 text-center space-y-3">
             <p className="text-[var(--text)]">Categoría no encontrada.</p>
-            <Link href="/admin/categories"><Button variant="outline">Volver a categorías</Button></Link>
+            <Link href="/admin/categories"><Button variant="ghost">Volver a categorías</Button></Link>
           </CardContent>
         </Card>
       </main>

@@ -3,17 +3,18 @@
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { iconActionClass } from "@/app/components/iconActionClass";
 import { Button } from "@/app/components/ui/button";
 import { IconSwap } from "@/app/components/ui/icon-swap";
 
-export default function ThemeSwitcher() {
+export default function ThemeSwitcher({ className = iconActionClass }) {
   const { setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
   if (!mounted) {
-    return <div className="h-11 w-11 rounded-lg border-2 border-[var(--border-strong)] bg-[var(--surface-strong)]" />;
+    return <div className="h-10 w-10" />;
   }
 
   const isDark = resolvedTheme === "dark";
@@ -21,8 +22,9 @@ export default function ThemeSwitcher() {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="ghost"
       size="icon"
+      className={className}
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
       title={isDark ? "Modo claro" : "Modo oscuro"}

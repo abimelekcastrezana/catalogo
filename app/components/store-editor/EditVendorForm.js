@@ -5,12 +5,15 @@ import { useRouter } from 'next/navigation';
 import * as F from '@/app/lib/form-styles';
 import RegionSelect from '@/app/components/RegionSelect';
 import { getPlan } from '@/app/lib/plans';
-import PlanSelect from './PlanSelect';
+import PlanSelect from '@/app/admin/vendors/PlanSelect';
 import ImageFileInput from '@/app/components/ImageFileInput';
 import { CountrySelect, WhatsappField } from '@/app/components/CountryFields';
 import { DEFAULT_COUNTRY, buildPhone, splitPhone } from '@/app/lib/countries';
 
-export default function EditVendorForm({ vendor }) {
+// role 'admin': todos los campos (tags, plan, usuario, activa) vía /api/admin/vendors.
+// role 'vendor': solo los datos de su tienda vía /api/vendors/<id>/config (el servidor valida que sea suya).
+export default function EditVendorForm({ vendor, role = 'admin' }) {
+  const isAdmin = role === 'admin';
   const router = useRouter();
   const [name, setName] = useState(vendor.name || '');
   const [slug, setSlug] = useState(vendor.slug || '');
@@ -54,10 +57,13 @@ export default function EditVendorForm({ vendor }) {
     if (!/^[A-Za-z0-9-]+$/.test(slug)) { setMessage('El slug solo puede contener letras, números y guiones.'); return; }
     setIsSubmitting(true);
 
-    const res = await fetch(`/api/admin/vendors/${vendor.id}`, {
+    const whatsappPhone = buildPhone(dialCountry, whatsappNumber);
+    const res = await fetch(isAdmin ? `/api/admin/vendors/${vendor.id}` : `/api/vendors/${vendor.id}/config`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, slug, whatsappPhone: buildPhone(dialCountry, whatsappNumber), country, slogan, tag1, tag2, isActive, email, newPassword, state, city, plan, planExpiresAt }),
+      body: JSON.stringify(isAdmin
+        ? { name, slug, whatsappPhone, country, slogan, tag1, tag2, isActive, email, newPassword, state, city, plan, planExpiresAt }
+        : { name, slug, whatsappPhone, country, slogan, state, city }),
     });
     const data = await res.json();
     if (!res.ok) { setMessage(data.error || 'Error actualizando la tienda'); setIsSubmitting(false); return; }
@@ -65,7 +71,7 @@ export default function EditVendorForm({ vendor }) {
     if (logoFile) {
       const fd = new FormData();
       fd.append('logo', logoFile);
-      const upRes = await fetch(`/api/admin/vendors/${vendor.id}/logo`, { method: 'POST', body: fd });
+      const upRes = await fetch(isAdmin ? `/api/admin/vendors/${vendor.id}/logo` : `/api/vendors/${vendor.id}/logo`, { method: 'POST', body: fd });
       const upData = await upRes.json();
       if (!upRes.ok) { setMessage(upData.error || 'Tienda guardada, pero el logo falló'); setIsSubmitting(false); return; }
     }
@@ -114,6 +120,7 @@ export default function EditVendorForm({ vendor }) {
       />
       <WhatsappField dialCountry={dialCountry} onDialCountryChange={setDialCountry} number={whatsappNumber} onNumberChange={setWhatsappNumber} />
 
+      {isAdmin && (<>
       {/* Tags */}
       <div className="grid grid-cols-2 gap-3">
         <div className={F.field}>
@@ -149,6 +156,7 @@ export default function EditVendorForm({ vendor }) {
         <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} className="rounded" />
         Tienda activa
       </label>
+      </>)}
 
       <button type="submit" className="primary-button" disabled={isSubmitting}>
         {isSubmitting ? 'Guardando…' : 'Guardar cambios'}

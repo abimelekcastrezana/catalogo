@@ -202,7 +202,7 @@ export default function PlanesPage() {
             <Link href="/register">Crear mi tienda</Link>
           </Button>
           {whatsappPhone && (
-            <Button asChild size="lg" variant="outline">
+            <Button asChild size="lg" variant="ghost">
               <a href={whatsappHref('Hola, tengo dudas sobre los planes de TiendaTap')} target="_blank" rel="noopener noreferrer">
                 <MessageCircle aria-hidden="true" /> Hablar con nosotros
               </a>

@@ -278,11 +278,11 @@ export default function HomeClient({ vendors, total, page, tags, search, region,
           <Button asChild size="lg">
             <Link href="/register">Crear mi tienda gratis</Link>
           </Button>
-          <Button asChild size="lg" variant="outline">
+          <Button asChild size="lg" variant="ghost">
             <Link href="/planes">Ver planes</Link>
           </Button>
           {ctaHref && (
-            <Button asChild size="lg" variant="outline">
+            <Button asChild size="lg" variant="ghost">
               <a href={ctaHref} target="_blank" rel="noopener noreferrer">
                 <MessageCircle aria-hidden="true" /> Hablar con nosotros
               </a>

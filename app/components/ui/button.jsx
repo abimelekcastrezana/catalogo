@@ -20,7 +20,8 @@ const buttonVariants = cva(
         // Destructivo discreto: para acciones que ya piden confirmación y no deben competir con la principal
         dangerOutline: `${raised} [--btn-edge:var(--border-strong)] border-2 border-border-strong bg-card text-[var(--danger)] hover:bg-[var(--danger-soft)]`,
         outline:     `${raised} [--btn-edge:var(--border-strong)] border-2 border-border-strong bg-card text-foreground`,
-        ghost:       "active:scale-[0.96] hover:bg-accent hover:text-accent-foreground",
+        // Acción secundaria / navegación: sin caja, borde ni sombra; muted y naranja al activar
+        ghost:       "active:scale-[0.96] text-[var(--muted)] hover:text-[var(--accent-text)] focus-visible:text-[var(--accent-text)] active:text-[var(--accent-text)]",
         link:        "active:scale-[0.96] text-[var(--accent-text)] underline-offset-4 hover:underline",
       },
       size: {
