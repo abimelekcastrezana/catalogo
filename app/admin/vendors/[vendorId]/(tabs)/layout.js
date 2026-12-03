@@ -13,7 +13,7 @@ export default async function AdminVendorLayout({ children, params }) {
   if (!vendor) return <AccessMessage kind="notFound" backHref="/admin" />;
 
   return (
-    <StoreEditorShell vendor={vendor} basePath={`/admin/vendors/${vendor.id}`} backHref="/admin">
+    <StoreEditorShell vendor={vendor} basePath={`/admin/vendors/${vendor.id}`} backHref="/admin" role="admin">
       {children}
     </StoreEditorShell>
   );

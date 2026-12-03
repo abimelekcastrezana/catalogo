@@ -15,6 +15,9 @@ const CartItem = require('./models/cartItem')(sequelize);
 const User = require('./models/user')(sequelize);
 const VendorLike = require('./models/vendorLike')(sequelize);
 const ProductVariant = require('./models/productVariant')(sequelize);
+const Order = require('./models/order')(sequelize);
+const OrderItem = require('./models/orderItem')(sequelize);
+const OrderStatusEvent = require('./models/orderStatusEvent')(sequelize);
 
 // Relacionamientos
 Vendor.hasMany(Category, { foreignKey: 'vendorId' });
@@ -47,6 +50,18 @@ User.belongsTo(Vendor, { foreignKey: 'vendorId' });
 Vendor.hasMany(VendorLike, { foreignKey: 'vendorId' });
 VendorLike.belongsTo(Vendor, { foreignKey: 'vendorId' });
 
+Vendor.hasMany(Order, { foreignKey: 'vendorId' });
+Order.belongsTo(Vendor, { foreignKey: 'vendorId' });
+
+Order.hasMany(OrderItem, { foreignKey: 'orderId', as: 'items', onDelete: 'CASCADE' });
+OrderItem.belongsTo(Order, { foreignKey: 'orderId' });
+
+Product.hasMany(OrderItem, { foreignKey: 'productId', onDelete: 'SET NULL' });
+OrderItem.belongsTo(Product, { foreignKey: 'productId' });
+
+Order.hasMany(OrderStatusEvent, { foreignKey: 'orderId', as: 'events', onDelete: 'CASCADE' });
+OrderStatusEvent.belongsTo(Order, { foreignKey: 'orderId' });
+
 module.exports = {
   sequelize,
   Vendor,
@@ -58,4 +73,7 @@ module.exports = {
   CartItem,
   User,
   VendorLike,
+  Order,
+  OrderItem,
+  OrderStatusEvent,
 };

@@ -16,7 +16,7 @@ export default async function DashboardLayout({ children }) {
   if (!vendor) return <AccessMessage kind="notFound" />;
 
   return (
-    <StoreEditorShell vendor={vendor} basePath="/dashboard" showPlan>
+    <StoreEditorShell vendor={vendor} basePath="/dashboard" role="vendor" showPlan>
       {children}
     </StoreEditorShell>
   );
