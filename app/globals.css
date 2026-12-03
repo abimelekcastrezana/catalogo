@@ -390,6 +390,12 @@ img { max-width: 100%; display: block; }
 
 .anim-pop-in { animation: pop-in 150ms var(--ease-out); }
 .anim-bump   { animation: bump 220ms var(--ease-out); }
+/* Pedido recién llegado/actualizado (tablero y lista): anillo que late unas veces */
+@keyframes order-flash {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 6px var(--accent); }
+}
+.order-flash { animation: order-flash 1.6s ease-in-out 5; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

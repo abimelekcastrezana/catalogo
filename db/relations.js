@@ -1,4 +1,4 @@
-const { Vendor, Category, Product, ProductImage, ProductVariant, Cart, CartItem } = require('./index');
+const { Vendor, Category, Product, ProductImage, ProductVariant, Cart, CartItem, Order, OrderItem, OrderStatusEvent } = require('./index');
 
 Vendor.hasMany(Category, { foreignKey: 'vendorId' });
 Category.belongsTo(Vendor, { foreignKey: 'vendorId' });
@@ -24,6 +24,18 @@ CartItem.belongsTo(Cart, { foreignKey: 'cartId' });
 Product.hasMany(CartItem, { foreignKey: 'productId' });
 CartItem.belongsTo(Product, { foreignKey: 'productId' });
 
+Vendor.hasMany(Order, { foreignKey: 'vendorId' });
+Order.belongsTo(Vendor, { foreignKey: 'vendorId' });
+
+Order.hasMany(OrderItem, { foreignKey: 'orderId', as: 'items', onDelete: 'CASCADE' });
+OrderItem.belongsTo(Order, { foreignKey: 'orderId' });
+
+Product.hasMany(OrderItem, { foreignKey: 'productId', onDelete: 'SET NULL' });
+OrderItem.belongsTo(Product, { foreignKey: 'productId' });
+
+Order.hasMany(OrderStatusEvent, { foreignKey: 'orderId', as: 'events', onDelete: 'CASCADE' });
+OrderStatusEvent.belongsTo(Order, { foreignKey: 'orderId' });
+
 module.exports = {
   Vendor,
   Category,
@@ -32,4 +44,7 @@ module.exports = {
   ProductVariant,
   Cart,
   CartItem,
+  Order,
+  OrderItem,
+  OrderStatusEvent,
 };

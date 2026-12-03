@@ -139,7 +139,7 @@ export default async function VendorPublicPage({ params, searchParams }) {
   };
 
   return (
-    <VendorPageClient vendorSlug={slug} vendorPhone={vendorPhone} vendorName={vendor.name}>
+    <VendorPageClient vendorId={vendor.id} vendorSlug={slug} vendorPhone={vendorPhone} vendorName={vendor.name}>
       <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 space-y-6">
         <JsonLd data={{
           '@context': 'https://schema.org',
