@@ -57,6 +57,11 @@ export function useCart(vendorSlug) {
     setCart([]);
   }, []);
 
+  // Sustituye el carrito completo (p. ej. al cargar un pedido enviado para editarlo).
+  const replaceCart = useCallback((items) => {
+    setCart(items.map((item) => ({ ...item })));
+  }, []);
+
   const isInCart = useCallback((productId) => {
     return cart.some(item => item.id === productId);
   }, [cart]);
@@ -71,6 +76,7 @@ export function useCart(vendorSlug) {
     removeFromCart,
     updateQuantity,
     clearCart,
+    replaceCart,
     isInCart,
     total,
     savings,

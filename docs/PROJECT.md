@@ -91,6 +91,106 @@
   sufijo `_lot` y `lotSize`), así que pueden convivir. Falta contrastar con
   `ejemplo_precio_pieza_mayoreo_caja_.png`.
 
+### Pedidos
+- Al pulsar "Finalizar pedido por WhatsApp" el carrito guarda el pedido (además de abrir WhatsApp)
+  y el mensaje incluye "Pedido #N". Si el guardado falla o tarda más de ~4 s, WhatsApp se abre igual
+  con el mensaje de antes (sin número): la venta nunca se bloquea. El carrito no se vacía solo.
+  Campo opcional "Tu teléfono" junto al nombre. Aún no hay aviso de privacidad (la app no tiene
+  textos legales todavía).
+- **Varios pedidos por cliente y tienda.** Los pedidos enviados desde el dispositivo se guardan como una
+  LISTA por tienda (`localStorage`, clave `tiendatap_orders_<vendorId>`, `{v:2, orders}`; hasta 10, se
+  borran a los 7 días; la clave antigua `tiendatap_order_<vendorId>` se migra sola; sin localStorage
+  funciona en memoria durante la visita). El cajón muestra "Mis pedidos en esta tienda" con
+  "#N · nombre del pedido · nombre · total · estado" (consulta `mine` de los 5 más recientes al abrir;
+  un 404 lo quita de la lista) y por pedido "Editar" (carga ese pedido; el botón pasa a "Actualizar
+  pedido por WhatsApp") o "Ver" (solo lectura si ya no es editable). "Hacer un pedido nuevo" siempre
+  está disponible. Un carrito nuevo NUNCA se adjunta a un pedido anterior: editar o crear es siempre
+  una acción explícita ("Cancelar edición" vacía el carrito sin tocar el pedido enviado).
+- **Identificación.** "Pedido #N · Nombre del pedido" (campo opcional `orders.label`, 80 caracteres,
+  ej. "Cena del viernes"; migración 20261204) en la lista local, el mensaje de WhatsApp y la lista y
+  detalle del vendedor. La autorización sigue siendo solo el clientOrderId (nunca nombre ni número).
+- **Teléfono** opcional; nada depende de él. En el detalle del vendedor/admin hay un campo editable
+  "Teléfono del cliente" (PATCH, misma validación que el público); sin teléfono se oculta el botón de
+  WhatsApp y se explica que el cliente escribe por WhatsApp ("busca el mensaje Pedido #N").
+- **Total del mensaje.** Con respuesta a tiempo, el mensaje de WhatsApp usa el total y los precios que
+  devolvió el servidor al guardar (vigentes) y el carrito se actualiza a esos precios; si el guardado
+  falla, usa el total del carrito. `pricing.js` y la moneda no cambian.
+- Reglas de edición (servidor, `clientEditability` en `orderService`): solo en estado `nuevo` o
+  `confirmado` (confirmar es solo "ya hablé con el cliente"; al editar un confirmado vuelve a `nuevo`
+  para que el vendedor lo revise), máximo 24 h desde que se creó y 20 ediciones. Si no, 409
+  `not_editable` y la UI ofrece "Hacer un pedido nuevo". Cada edición recalcula precios desde la BD,
+  reemplaza los renglones y deja un evento `edited` en el historial; el vendedor ve "Editado" (lista y
+  detalle). Un reenvío idéntico (doble clic, reintento) no cuenta como edición.
+- Pestaña **Pedidos** (entre Categorías y Perfil) en `/dashboard/orders` y
+  `/admin/vendors/[id]/orders`, mismo código (`store-editor/OrdersView` → `orders/OrdersClient`).
+  **Tablero Kanban por defecto** (`OrdersBoard`) con selector Tablero | Lista (preferencia en
+  localStorage `tiendatap_orders_view`; la Lista `OrdersList` conserva el filtro por estado y
+  "Cargar más"). Una columna por estado con el color de su insignia; Nuevo con borde naranja; los
+  editados por el cliente con borde azul y "Editado hace…". Abiertos (nuevo…listo) muestran todo;
+  Entregado y Cancelado los 20 más recientes por último cambio con "Ver más (N)" de 20 en 20.
+  **Escritorio:** cuadrícula 3 x 2 (Nuevo | Confirmado | Preparando / Listo | Entregado | Cancelado),
+  sin scroll horizontal; cada columna con altura acotada (18 rem) y scroll vertical propio.
+  **Móvil:** secciones apiladas y plegables (abiertas por defecto Nuevo y Confirmado; se recuerdan en
+  `tiendatap_orders_sections`); una sección plegada es destino de soltado y muestra su contador.
+  **Mover = cambiar de estado, arrastrando** (`@dnd-kit/core`: sensores Mouse, Touch con pulsación
+  larga de 220 ms/tolerancia 8 px —el scroll normal no se bloquea— y Keyboard: Espacio/Enter en el asa
+  ⠿, flechas para elegir columna, Espacio suelta, Esc cancela, con anuncios aria en español),
+  tarjeta flotante (`DragOverlay`), auto-scroll de la página y de las columnas, columna destino
+  resaltada, soltar fuera = cancelar. Respaldo accesible: menú "⋯" de la tarjeta (select nativo:
+  "Avanzar a…" / "Mover a…"). Actualización optimista; si el PATCH falla se deshace y se avisa
+  (aviso flotante, no desplaza el tablero). El refresco (~30 s) no corre mientras se arrastra o se
+  guarda un movimiento. Clic en la tarjeta abre el detalle (hoja lateral: cliente + WhatsApp/teléfono
+  editable, productos, estado, nota interna, historial, copiar resumen). La pestaña muestra cuántos
+  están en `nuevo`.
+- **Búsqueda** (tablero y lista): campo arriba de Pedidos (retraso de ~300 ms) por # de pedido (`#12` o `12`),
+  cliente, nombre del pedido, teléfono (literal y solo dígitos) y nombre de producto. Es en servidor:
+  `GET .../orders?board=1&q=…` y `GET .../orders?q=…` (retrocompatibles), texto saneado (sin caracteres
+  de control, máx. 60), `%`/`_`/`\` escapados y todo parametrizado (operadores de Sequelize y
+  `replacements`, nunca SQL concatenado). Con búsqueda el tablero muestra solo coincidencias, también en
+  Entregado/Cancelado, y los contadores de columna cuentan coincidencias (`matchCounts`; `counts` sigue
+  siendo el real y es el que alimenta la pestaña). Misma autorización por `vendorId` para vendedor y admin.
+- **Orden y tiempo de espera:** Nuevo, Confirmado y Preparando van MÁS ANTIGUO primero (lo que más lleva
+  esperando, arriba); Listo, Entregado y Cancelado, lo más reciente primero. La vista Lista no cambia.
+  Cada tarjeta en espera muestra "hace 25 min" con acento ámbar y rojo al pasar los umbrales de
+  `ORDER_WAIT_THRESHOLDS_MIN` (`app/lib/order-status.js`: Nuevo 15/60 min, Confirmado 30/120,
+  Preparando 45/180; fáciles de cambiar). Nunca solo color: lleva icono, texto y texto para lectores.
+- **Avisos al vendedor (v1, sin servicios externos):** mientras CUALQUIER pestaña de Editar tienda esté
+  abierta (`OrderAlerts`, montado en `VendorTabs`) se consulta `GET .../orders?summary=1` cada ~15 s
+  (60 s con la pestaña oculta); devuelve contadores, `serverNow` y los últimos pedidos en `nuevo` con su
+  actividad (alta o última edición del cliente). Un pedido avisa una sola vez: el último momento visto se
+  guarda en localStorage por tienda (`tiendatap_orders_seen_<vendorId>`; la primera vez no avisa de lo
+  que ya existe). Mover un pedido de estado no genera avisos. Qué pasa: (a) tono corto por Web Audio
+  (solo después de un gesto del usuario; nuevo = 2 tonos, editado = 1), (b) título "(2) Pedidos · …" si la
+  pestaña no está al frente, (c) notificación del navegador si el usuario la activó y no está mirando el
+  panel, (d) aviso en pantalla, destello del contador de la pestaña Pedidos y tarjeta resaltada
+  ("Recién llegado" / "Recién actualizado"); un pedido editado avisa como "Pedido #N actualizado". El
+  control **Avisos** (campana, en el encabezado de Pedidos) activa/desactiva sonido (por defecto sí) y
+  notificaciones (por defecto no); el permiso del navegador se pide SOLO al activarlas. Preferencias en
+  localStorage `tiendatap_order_alerts`.
+- **Fase 2 (pendiente, no implementada):** Web Push con service worker para avisar con el panel cerrado, y
+  avisos por correo o WhatsApp al vendedor. Hoy los avisos solo funcionan con el panel abierto.
+- Estados (`app/lib/order-status.js`): nuevo → confirmado → preparando → listo → entregado, y
+  cancelado; el vendedor/admin puede pasar de cualquiera a cualquiera y cada cambio queda en el
+  historial (`order_status_events`, con `kind` 'status' | 'edited'). `GET .../orders?board=1` (retrocompatible)
+  devuelve `{columns, counts, limits, openTruncated}` para el tablero (`entregadoLimit`/`canceladoLimit`).
+- Tablas: `orders` (consecutivo `number` por tienda, `clientOrderId` único por tienda, `label`,
+  `editCount`, `lastEditedAt`), `order_items` (foto del producto al pedir), `order_status_events`.
+- API pública (sin sesión): `POST /api/vendors/[slug|id]/orders` crea (con un clientOrderId que ya
+  existe se trata como edición/reenvío), `PUT` solo edita (404 si no existe en esa tienda) y
+  `GET .../orders/mine` (cabecera `x-client-order-id`) devuelve solo `{number, status, total, editable}`.
+  POST/PUT responden `{id, number, status, total, lines}` (total y renglones ya recalculados).
+  Nunca confía en precios del cliente (los recalcula con `app/lib/pricing.js` y las reglas del
+  plan), valida que los productos sean de esa tienda y estén activos y visibles, y limita por IP y tienda (en
+  memoria: se reinicia con el servidor y no se comparte entre instancias): crear 8 por 10 min,
+  editar (PUT) 30 por 10 min, con topes globales por IP aparte. La autorización para
+  editar es conocer el clientOrderId (UUID aleatorio) de esa tienda. Gestión con sesión en
+  `/api/vendors/[id]/orders[/orderId]` (vendedor) y `/api/admin/vendors/[id]/orders[/orderId]`
+  (admin); lógica en `lib/services/orderService.js`.
+- Pendiente: política de retención/borrado de datos personales (nombre, teléfono, dirección), aviso
+  de privacidad, notificación al vendedor (hoy solo ve el contador al abrir el panel), límites de
+  pedidos por plan (no hay). El cajón muestra precios viejos hasta la respuesta del servidor; el servidor siempre
+  recalcula con los vigentes. Cambiar el teléfono desde el panel no deja evento en el historial.
+
 ### Admin (`/admin`)
 - CRUD de vendors (crear, editar, ver detalle).
 - CRUD de categorías globales, asociables a vendors.
