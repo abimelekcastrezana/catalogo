@@ -22,6 +22,7 @@ export default async function DashboardPage({ searchParams }) {
             <div className="flex gap-3 flex-wrap mt-4">
               <Link href="/admin/vendors"><Button variant="ghost">Gestionar tiendas</Button></Link>
               <Link href="/admin/categories"><Button variant="ghost">Gestionar categorías</Button></Link>
+              <Link href="/admin/api-keys"><Button variant="ghost">Agentes de IA</Button></Link>
             </div>
           </CardContent>
         </Card>

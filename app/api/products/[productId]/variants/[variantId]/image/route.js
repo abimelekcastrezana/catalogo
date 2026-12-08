@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth/getSession';
 import db from '@/db/index.js';
-import { assertUploadSize, removeImage, storeImage } from '@/lib/services/imageService';
+import { assertUploadSize } from '@/lib/services/imageService';
+import { saveVariantImage } from '@/lib/services/photoService';
 import { serviceErrorResponse } from '@/lib/services/serviceError';
 
 export const maxDuration = 60;
@@ -33,16 +34,7 @@ export async function POST(request, { params }) {
 
     assertUploadSize(request);
     const formData = await request.formData();
-    const stored = await storeImage(formData.get('image'), {
-      dir: `products/${productId}/variants/${variantId}`,
-      name: `variant_${Date.now()}`,
-      withThumb: false,
-    });
-
-    // Se reemplaza la foto anterior de la variante.
-    const previous = variant.imagePath;
-    await variant.update({ imagePath: stored.path });
-    await removeImage(previous);
+    const stored = await saveVariantImage(variant, formData.get('image'));
 
     return NextResponse.json(stored.warning ? { imagePath: stored.path, warnings: [stored.warning] } : { imagePath: stored.path });
   } catch (error) {

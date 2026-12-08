@@ -306,10 +306,18 @@ export default function OrderDetailSheet({ apiBase, orderId, defaultDial, onClos
                       <span className="font-bold">
                         {event.kind === 'edited'
                           ? 'Editado por el cliente'
+                          : event.kind === 'details'
+                          ? 'Datos actualizados'
                           : event.fromStatus ? `${orderStatusLabel(event.fromStatus)} → ${orderStatusLabel(event.toStatus)}` : 'Pedido recibido'}
                         {event.kind === 'edited' && event.fromStatus !== event.toStatus && ` (${orderStatusLabel(event.fromStatus)} → ${orderStatusLabel(event.toStatus)})`}
                       </span>
                       <time className="text-xs text-[var(--muted)] tabular-nums" dateTime={new Date(event.createdAt).toISOString()}>{dateTime(event.createdAt)}</time>
+                      {event.byAgent && (
+                        <span className="w-full text-xs text-[var(--muted)] [overflow-wrap:anywhere]">
+                          Por un agente{event.agentName ? ` (${event.agentName})` : ''}
+                          {event.kind === 'details' && event.note ? ` · ${event.note}` : ''}
+                        </span>
+                      )}
                       {event.kind === 'edited' && event.note && (
                         <span className="w-full text-xs text-[var(--muted)] [overflow-wrap:anywhere]">{event.note.replace('Editado por el cliente: ', '')}</span>
                       )}

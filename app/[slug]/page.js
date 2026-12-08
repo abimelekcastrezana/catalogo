@@ -262,6 +262,9 @@ export default async function VendorPublicPage({ params, searchParams }) {
             </span>
             <span className="text-[var(--accent-text)] group-hover:underline">Crea la tuya gratis</span>
           </Link>
+          <p className="m-0 mt-3 text-xs">
+            <Link href="/privacidad" className="text-[var(--muted)] underline">Aviso de privacidad</Link>
+          </p>
         </footer>
       </main>
     </VendorPageClient>

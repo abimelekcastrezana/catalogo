@@ -4,6 +4,7 @@ import { getUserSession } from '@/lib/auth/getSession';
 import bcrypt from 'bcrypt';
 import { Op } from 'sequelize';
 import db from '@/db/index.js';
+import { revokeVendorApiKeys } from '@/lib/services/apiKeyService';
 import { isCountryCode } from '@/app/lib/countries';
 import fs from 'fs';
 import path from 'path';
@@ -84,6 +85,8 @@ export async function PUT(request, { params }) {
         currentUser.email = email;
         if (newPassword) {
           currentUser.password = await bcrypt.hash(newPassword, 10);
+          // Antes de guardar: si falla, la contraseña no cambia y se puede reintentar.
+          await revokeVendorApiKeys(vendorId);
         }
         await currentUser.save();
       } else if (newPassword) {

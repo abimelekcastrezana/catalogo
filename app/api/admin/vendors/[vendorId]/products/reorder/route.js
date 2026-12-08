@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getUserSession } from '@/lib/auth/getSession';
 import db from '@/db/index.js';
+import { reorderProducts } from '@/lib/services/productService';
+import { serviceErrorResponse } from '@/lib/services/serviceError';
 
 export async function PATCH(request, { params }) {
   const session = await getUserSession();
@@ -12,25 +14,10 @@ export async function PATCH(request, { params }) {
   }
 
   const resolvedParams = await params;
-  const body = await request.json();
-  const { ids } = body;
-  if (!Array.isArray(ids) || ids.length === 0) {
-    return NextResponse.json({ error: 'Missing or invalid ids array' }, { status: 400 });
-  }
+  const { ids } = await request.json();
 
   try {
-    const products = await db.Product.findAll({ where: { vendorId: resolvedParams.vendorId } });
-    const productIds = new Set(products.map(p => p.id));
-
-    for (const id of ids) {
-      if (!productIds.has(id)) {
-        return NextResponse.json({ error: 'Invalid product id' }, { status: 400 });
-      }
-    }
-
-    for (let i = 0; i < ids.length; i++) {
-      await db.Product.update({ position: i }, { where: { id: ids[i] } });
-    }
+    await reorderProducts(resolvedParams.vendorId, ids);
 
     // Invalidar el caché de la página pública del vendedor
     const vendor = await db.Vendor.findByPk(resolvedParams.vendorId);
@@ -42,7 +29,6 @@ export async function PATCH(request, { params }) {
     response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     return response;
   } catch (error) {
-    console.error('Admin product reorder error:', error);
-    return NextResponse.json({ error: 'Server error reordering products' }, { status: 500 });
+    return serviceErrorResponse(error, 'Server error reordering products');
   }
 }

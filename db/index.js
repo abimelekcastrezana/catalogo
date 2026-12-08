@@ -19,6 +19,10 @@ const Order = require('./models/order')(sequelize);
 const OrderItem = require('./models/orderItem')(sequelize);
 const OrderStatusEvent = require('./models/orderStatusEvent')(sequelize);
 
+const ApiKey = require('./models/apiKey')(sequelize);
+const ApiAudit = require('./models/apiAudit')(sequelize);
+const ApiUploadLink = require('./models/apiUploadLink')(sequelize);
+
 // Relacionamientos
 Vendor.hasMany(Category, { foreignKey: 'vendorId' });
 Category.belongsTo(Vendor, { foreignKey: 'vendorId' });
@@ -76,4 +80,7 @@ module.exports = {
   Order,
   OrderItem,
   OrderStatusEvent,
+  ApiKey,
+  ApiAudit,
+  ApiUploadLink,
 };

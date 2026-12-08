@@ -12,6 +12,9 @@ module.exports = (sequelize) => {
     note: { type: DataTypes.STRING(500), allowNull: true },
     // users.id de quien cambió el estado; null = el sistema (creación del pedido).
     changedBy: { type: DataTypes.UUID, allowNull: true },
+    // null = panel o cliente; 'api_key' | 'agent' = lo hizo un agente (viaLabel: nombre de la key).
+    via: { type: DataTypes.STRING(20), allowNull: true },
+    viaLabel: { type: DataTypes.STRING(60), allowNull: true },
   }, {
     tableName: 'order_status_events',
     updatedAt: false,

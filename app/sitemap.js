@@ -16,6 +16,7 @@ export default async function sitemap() {
     { url: SITE_URL, changeFrequency: 'daily', priority: 1 },
     { url: `${SITE_URL}/planes`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/register`, changeFrequency: 'yearly', priority: 0.5 },
+    { url: `${SITE_URL}/privacidad`, changeFrequency: 'yearly', priority: 0.3 },
     ...vendors.map((v) => ({
       url: `${SITE_URL}/${v.slug}`,
       lastModified: v.updatedAt,

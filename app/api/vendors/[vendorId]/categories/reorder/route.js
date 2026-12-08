@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getUserSession } from '@/lib/auth/getSession';
 import db from '@/db/index.js';
+import { reorderCategories } from '@/lib/services/categoryService';
+import { serviceErrorResponse } from '@/lib/services/serviceError';
 
 export async function PATCH(request, { params }) {
   const session = await getUserSession();
@@ -12,25 +14,10 @@ export async function PATCH(request, { params }) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  const body = await request.json();
-  const { ids } = body;
-  if (!Array.isArray(ids) || ids.length === 0) {
-    return NextResponse.json({ error: 'Missing or invalid ids array' }, { status: 400 });
-  }
+  const { ids } = await request.json();
 
   try {
-    const categories = await db.Category.findAll({ where: { vendorId: resolvedParams.vendorId } });
-    const categoryIds = new Set(categories.map(c => c.id));
-
-    for (const id of ids) {
-      if (!categoryIds.has(id)) {
-        return NextResponse.json({ error: 'Invalid category id' }, { status: 400 });
-      }
-    }
-
-    for (let i = 0; i < ids.length; i++) {
-      await db.Category.update({ position: i }, { where: { id: ids[i] } });
-    }
+    await reorderCategories(resolvedParams.vendorId, ids);
 
     const vendor = await db.Vendor.findByPk(resolvedParams.vendorId);
     if (vendor) {
@@ -42,7 +29,6 @@ export async function PATCH(request, { params }) {
     response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     return response;
   } catch (error) {
-    console.error('Category reorder error:', error);
-    return NextResponse.json({ error: 'Server error reordering categories' }, { status: 500 });
+    return serviceErrorResponse(error, 'Server error reordering categories');
   }
 }
