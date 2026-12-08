@@ -95,6 +95,10 @@ export default function RegisterPage() {
               {loading ? "Registrando…" : "Crear cuenta"}
             </Button>
           </form>
+          <p className="text-center text-xs text-[var(--muted)] mt-3">
+            Al crear tu cuenta aceptas el{" "}
+            <Link href="/privacidad" className="text-[var(--accent-text)] hover:underline font-bold">aviso de privacidad</Link>.
+          </p>
           <p className="text-center text-sm text-[var(--muted)] mt-4">
             ¿Ya tienes cuenta?{" "}
             <Link href="/login" className="text-[var(--accent-text)] hover:underline font-bold">
