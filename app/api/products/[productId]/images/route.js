@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth/getSession';
 import db from '@/db/index.js';
-import { assertUploadSize, removeImage, storeImage } from '@/lib/services/imageService';
+import { assertUploadSize } from '@/lib/services/imageService';
+import { saveProductImage } from '@/lib/services/photoService';
 import { serviceErrorResponse } from '@/lib/services/serviceError';
 
 export const maxDuration = 60;
@@ -61,20 +62,13 @@ export async function POST(request, { params }) {
         return NextResponse.json({ error: 'Max 2 images allowed' }, { status: 400 });
       }
 
-      const stored = await storeImage(file, { dir: `products/${productId}`, name: `image_${Date.now()}_${i}` });
+      const stored = await saveProductImage(productId, file, {
+        position: targetPosition,
+        replace: replacePosition ? existingImages.find((img) => img.position === replacePosition) : null,
+        name: `image_${Date.now()}_${i}`,
+      });
       if (stored.warning) warnings.push(stored.warning);
-
-      if (replacePosition) {
-        const existing = existingImages.find((img) => img.position === replacePosition);
-        if (existing) {
-          await removeImage(existing.path);
-          await db.ProductImage.destroy({ where: { id: existing.id } });
-        }
-        await db.ProductImage.create({ productId, path: stored.path, position: targetPosition });
-      } else {
-        await db.ProductImage.create({ productId, path: stored.path, position: targetPosition });
-        nextPosition += 1;
-      }
+      if (!replacePosition) nextPosition += 1;
 
       saved.push({ productId, path: stored.path, position: targetPosition });
     }

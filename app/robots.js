@@ -9,7 +9,7 @@ export default function robots() {
       userAgent: '*',
       // /api/uploads sirve las fotos de productos y logos: se permite para imágenes y previews.
       allow: ['/', '/api/uploads/'],
-      disallow: ['/admin', '/dashboard', '/api/', '/login', '/logout'],
+      disallow: ['/admin', '/dashboard', '/api/', '/login', '/logout', '/subir-foto/'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

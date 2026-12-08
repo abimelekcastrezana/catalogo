@@ -46,6 +46,7 @@ export default async function AdminPage({ searchParams }) {
         </CardHeader>
         <CardContent>
           <CreateVendorWidget />
+          <Link href="/admin/api-keys" className="secondary-button mt-3 inline-block text-sm">Agentes de IA (API keys)</Link>
         </CardContent>
       </Card>
 

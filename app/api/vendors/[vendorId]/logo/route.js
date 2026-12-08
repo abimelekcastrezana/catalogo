@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth/getSession';
 import db from '@/db/index.js';
-import { assertUploadSize, removeImage, storeImage } from '@/lib/services/imageService';
+import { assertUploadSize } from '@/lib/services/imageService';
+import { saveLogo } from '@/lib/services/photoService';
 import { serviceErrorResponse } from '@/lib/services/serviceError';
 
 export const maxDuration = 60;
@@ -32,11 +33,7 @@ export async function POST(request, { params }) {
       return NextResponse.json({ error: 'Logo no enviado' }, { status: 400 });
     }
 
-    const stored = await storeImage(logoFile, { dir: `vendors/${vendorId}`, name: `logo_${Date.now()}`, preset: 'logo' });
-
-    if (vendor.logoUrl && vendor.logoUrl.startsWith('/uploads')) await removeImage(vendor.logoUrl);
-    vendor.logoUrl = stored.path;
-    await vendor.save();
+    await saveLogo(vendor, logoFile);
   } catch (error) {
     return serviceErrorResponse(error, 'Server error uploading logo');
   }

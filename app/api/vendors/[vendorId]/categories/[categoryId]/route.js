@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth/getSession';
-import { Op } from 'sequelize';
 import db from '@/db/index.js';
+import { updateCategory } from '@/lib/services/categoryService';
+import { serviceErrorResponse } from '@/lib/services/serviceError';
 
 export async function PATCH(request, { params }) {
   const session = await getUserSession();
@@ -12,28 +13,12 @@ export async function PATCH(request, { params }) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  const body = await request.json();
-  const { name, slug } = body;
-  if (!name || !slug) {
-    return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
+  try {
+    const category = await updateCategory(vendorId, categoryId, await request.json());
+    return NextResponse.json({ category }, { status: 200 });
+  } catch (error) {
+    return serviceErrorResponse(error, 'Server error updating category');
   }
-
-  const category = await db.Category.findOne({ where: { id: categoryId, vendorId } });
-  if (!category) {
-    return NextResponse.json({ error: 'Category not found' }, { status: 404 });
-  }
-
-  const duplicate = await db.Category.findOne({
-    where: { vendorId, slug, id: { [Op.ne]: categoryId } },
-  });
-  if (duplicate) {
-    return NextResponse.json({ error: 'Category slug exists' }, { status: 409 });
-  }
-
-  category.name = name;
-  category.slug = slug;
-  await category.save();
-  return NextResponse.json({ category }, { status: 200 });
 }
 
 export async function DELETE(request, { params }) {
