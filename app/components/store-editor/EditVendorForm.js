@@ -150,6 +150,7 @@ export default function EditVendorForm({ vendor, role = 'admin' }) {
       <div className={F.field}>
         <label className={F.label}>Nueva contraseña</label>
         <input className={F.input} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} type="password" placeholder="Dejar vacío para no cambiar" />
+        <span className="text-xs text-[var(--muted)]">Cambiarla revoca las API keys de la tienda.</span>
       </div>
 
       <label className="flex items-center gap-2 text-sm text-[var(--text)] cursor-pointer">
