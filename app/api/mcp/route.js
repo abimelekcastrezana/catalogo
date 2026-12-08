@@ -12,12 +12,28 @@ const MAX_BODY_BYTES = 512 * 1024;
 const reply = (status, code, message, headers = {}) =>
   Response.json({ error: { code, message } }, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 
+// Algunos clientes no anuncian los dos formatos que exige el SDK. Siempre respondemos JSON,
+// así que se completa el Accept en vez de rechazarlos con 406.
+function withAccept(request) {
+  const headers = new Headers(request.headers);
+  headers.set('accept', 'application/json, text/event-stream');
+  return new Request(request.url, { method: request.method, headers });
+}
+
+// Para diagnosticar clientes nuevos. Nunca registra la key ni los argumentos.
+function logCall(request, body, status) {
+  const clean = (value) => String(value ?? '-').replace(/[^\w .,;/*+()-]/g, '').slice(0, 80);
+  const { method, params } = (Array.isArray(body) ? body[0] : body) || {};
+  console.log(`[mcp] ${status} method=${clean(method)} version=${clean(params?.protocolVersion || request.headers.get('mcp-protocol-version'))} accept=${clean(request.headers.get('accept'))} ua=${clean(request.headers.get('user-agent'))}`);
+}
+
 export async function POST(request) {
   const ctx = await authenticateRequest(request);
   if (!ctx) {
     if (!allowRequest(`mcp-auth:${clientIp(request)}`, { limit: 30, windowMs: 60000 })) {
       return reply(429, 'rate_limited', 'Demasiados intentos.');
     }
+    logCall(request, null, 401);
     return reply(401, 'unauthorized', 'API key inválida o revocada.', { 'WWW-Authenticate': 'Bearer' });
   }
   // El límite por llamada a herramientas lo aplica lib/tools; este frena el resto del protocolo.
@@ -38,9 +54,14 @@ export async function POST(request) {
   const server = createMcpServer(ctx);
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
-  return transport.handleRequest(request, { parsedBody });
+  const response = await transport.handleRequest(withAccept(request), { parsedBody });
+  logCall(request, parsedBody, response.status);
+  return response;
 }
 
-const notAllowed = () => reply(405, 'method_not_allowed', 'Usa POST.', { Allow: 'POST' });
+const notAllowed = (request) => {
+  logCall(request, { method: request.method }, 405);
+  return reply(405, 'method_not_allowed', 'Usa POST.', { Allow: 'POST' });
+};
 export const GET = notAllowed;
 export const DELETE = notAllowed;
