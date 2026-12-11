@@ -18,7 +18,7 @@ export function GET() {
 
 - Plan ${free.label} (gratis): hasta ${free.maxProducts} productos; cada producto con 2 fotos, nombre, descripción corta y precio; sin categorías.
 - Plan ${plus.label} ($${plus.priceMxn} MXN al año): hasta ${plus.maxProducts} productos y ${plus.maxCategories} categorías; variantes, precio de mayoreo y etiquetas.
-- Plan ${max.label} ($${max.priceMxn} MXN al año): productos y categorías sin límite y todas las funciones. Próximamente: pagos con tarjeta dentro de ${SITE_NAME}.
+- Plan ${max.label} ($${max.priceMxn} MXN al año): productos y categorías sin límite y todas las funciones.
 
 ## Funciones
 

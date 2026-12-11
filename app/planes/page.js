@@ -48,7 +48,6 @@ const PLAN_CARDS = [
       { text: 'Categorías sin límite', included: true },
       { text: 'Variantes, precio de mayoreo y etiquetas', included: true },
       { text: 'Pedidos directo a tu WhatsApp', included: true },
-      { text: 'Pagos con tarjeta dentro de TiendaTap', included: true, soon: true },
     ],
   },
 ];
@@ -84,7 +83,7 @@ const STRUCTURED_DATA = [
       name: `Plan ${plan.label}`,
       price: plan.priceMxn,
       priceCurrency: 'MXN',
-      description: `${summary} ${features.filter((f) => f.included && !f.soon).map((f) => f.text).join('. ')}.`,
+      description: `${summary} ${features.filter((f) => f.included).map((f) => f.text).join('. ')}.`,
       url: `${SITE_URL}/planes`,
     })),
   },
@@ -152,11 +151,6 @@ export default function PlanesPage() {
                     <span>
                       {!f.included && <span className="sr-only">No incluye: </span>}
                       {f.text}
-                      {f.soon && (
-                        <span className="ml-1.5 inline-block rounded-full bg-[var(--info-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--info)]">
-                          Próximamente
-                        </span>
-                      )}
                     </span>
                   </li>
                 ))}
