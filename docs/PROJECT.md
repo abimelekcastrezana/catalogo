@@ -44,8 +44,8 @@
     descripción de hasta 100 caracteres y precio (sin categoría, etiqueta, SKU, variantes ni
     mayoreo).
   - **Plus**: todas las funciones de producto, máx. 40 productos y 5 categorías.
-  - **Max**: sin límites. En el futuro tendrá cobro con tarjeta dentro de TiendaTap para los
-    clientes del vendor.
+  - **Max**: sin límites. Solo se vende lo que existe hoy: el cobro con tarjeta dentro de
+    TiendaTap es una idea futura NO anunciada (no mencionarla en planes, SEO ni `llms.txt`).
 - Suscripción anual: cada tienda guarda su vencimiento (`Vendor.planExpiresAt`; Free no vence).
   Al asignar Plus/Max el admin propone hoy + 1 año y puede editar la fecha; el admin y el vendor
   ven "vence el …". Todavía no pasa nada al vencer (ver Pendientes).
@@ -278,8 +278,8 @@
   mayoreo aplica al precio base del producto sin importar la variante seleccionada; el vendedor
   puede aclarar condiciones por variante en el campo de descripción. Ver detalle técnico en
   el modelo `ProductVariant` y `ProductDetailSheet.js` si se retoma.
-- **Pagos in-app**: pendiente. Servirá para cobrar la suscripción a los vendors y, en Max, para
-  que los clientes del vendor paguen con tarjeta. Hoy el plan se cambia manualmente desde admin.
+- **Pagos in-app**: pendiente e idea futura NO anunciada (nada público debe prometerla). Podría
+  servir para cobrar la suscripción a los vendors y que los clientes del vendor paguen con tarjeta. Hoy el plan se cambia manualmente desde admin.
 - **Comisiones en Max**: se planea cobrar comisión por las ventas con pago in-app del plan Max
   (por definir). Mientras tanto, no prometer "sin comisiones" en textos, SEO ni `llms.txt`.
 - **Vencimiento de la suscripción (anual)**: la fecha ya se guarda; falta lo que pasa con ella, que
