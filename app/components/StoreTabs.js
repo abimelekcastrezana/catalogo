@@ -1,31 +1,21 @@
-'use client';
+import Link from 'next/link';
+import { ShoppingBag, Info } from 'lucide-react';
 
-import { ShoppingBag, Presentation } from 'lucide-react';
+const base = 'hit inline-flex h-10 items-center gap-2 rounded-lg border-2 px-4 text-sm';
+const on = `${base} border-[var(--accent)] bg-[var(--accent-soft)] font-extrabold text-[var(--accent-text)]`;
+const off = `${base} border-[var(--border)] font-bold text-[var(--muted)] hover:text-[var(--text)]`;
 
-export default function StoreTabs() {
+export default function StoreTabs({ slug, active = 'shop' }) {
   return (
-    <div role="tablist" aria-label="Secciones de la tienda" className="flex items-center justify-center gap-2">
-      <button
-        type="button"
-        role="tab"
-        aria-selected="true"
-        className="hit inline-flex h-10 items-center gap-2 rounded-lg border-2 border-[var(--accent)] bg-[var(--accent-soft)] px-4 text-sm font-extrabold text-[var(--accent-text)]"
-      >
+    <nav aria-label="Secciones de la tienda" className="flex items-center justify-center gap-2">
+      <Link href={`/${slug}`} aria-current={active === 'shop' ? 'page' : undefined} className={active === 'shop' ? on : off}>
         <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
         Vitrina
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected="false"
-        disabled
-        title="Próximamente"
-        className="inline-flex h-10 items-center gap-2 rounded-lg border-2 border-[var(--border)] px-4 text-sm font-bold text-[var(--muted)] cursor-not-allowed"
-      >
-        <Presentation className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
-        Presentaciones
-        <span className="rounded-md bg-[var(--surface-strong)] px-1.5 py-0.5 text-[11px] font-bold">Pronto</span>
-      </button>
-    </div>
+      </Link>
+      <Link href={`/${slug}?tab=info`} aria-current={active === 'info' ? 'page' : undefined} className={active === 'info' ? on : off}>
+        <Info className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
+        Info
+      </Link>
+    </nav>
   );
 }
