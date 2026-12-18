@@ -12,6 +12,7 @@ import LikeButton from '@/app/components/LikeButton';
 import OnlineIndicator from '@/app/components/OnlineIndicator';
 import LocationButton from '@/app/components/LocationButton';
 import StoreTabs from '@/app/components/StoreTabs';
+import StoreInfo from '@/app/components/StoreInfo';
 import { ArrowLeft, ArrowRight, Package } from 'lucide-react';
 import { MessageCircle } from 'lucide-react';
 import { getPlan, productForPublicPlan, visibleCategories } from '@/app/lib/plans';
@@ -59,6 +60,7 @@ export default async function VendorPublicPage({ params, searchParams }) {
   const { slug } = await params;
   const resolved = await searchParams;
   const categoryId = resolved?.categoryId || '';
+  const tab = resolved?.tab === 'info' ? 'info' : 'shop';
   const query = resolved?.q || '';
   const sort = resolved?.sort || '';
   const rawPage = parseInt(resolved?.page ?? '1', 10);
@@ -199,9 +201,17 @@ export default async function VendorPublicPage({ params, searchParams }) {
         </section>
 
         {/* Tabs de la tienda */}
-        <StoreTabs />
+      
 
+        
+        <StoreTabs slug={slug} active={tab} />
+
+        {tab === 'info' ? (
+          <StoreInfo vendor={vendor.get({ plain: true })} />
+        ) : (
+          <>
         {/* Filtros */}
+        
         <section className="flex flex-col gap-3">
           <CategoryFilterBar vendorSlug={slug} categories={categories} currentCategoryId={categoryFilter} currentQuery={query} currentSort={sort} />
           <p className="text-sm font-bold text-[var(--muted)] tabular-nums">
@@ -261,6 +271,8 @@ export default async function VendorPublicPage({ params, searchParams }) {
             <span className="text-[var(--accent-text)] group-hover:underline">Crea la tuya gratis</span>
           </Link>
         </footer>
+                  </>
+        )}
       </main>
     </VendorPageClient>
   );
