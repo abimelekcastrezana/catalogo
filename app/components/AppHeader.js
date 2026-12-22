@@ -15,7 +15,7 @@ export default function AppHeader({ whatsappPhone }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { data: session, status } = useSession();
-  const reservedPaths = ['/login', '/register', '/logout', '/admin', '/dashboard', '/planes', '/soluciones'];
+  const reservedPaths = ['/login', '/register', '/logout', '/admin', '/dashboard', '/planes', '/software-a-medida'];
   const isVendorPublic = /^\/[A-Za-z0-9_-]+$/.test(pathname || '') && !reservedPaths.includes(pathname);
   const isAuthenticated = Boolean(session);
   const isHome = pathname === '/';
@@ -49,7 +49,7 @@ export default function AppHeader({ whatsappPhone }) {
         {!isAuthenticated && (
           <div className="flex gap-2 flex-wrap items-center">
             <Link href="/planes"><Button variant="ghost">Planes</Button></Link>
-            <Link href="/soluciones"><Button variant="ghost">Soluciones</Button></Link>
+            <Link href="/software-a-medida"><Button variant="ghost">Software a medida</Button></Link>
             <Link href="/login"><Button variant="outline">Iniciar sesión</Button></Link>
             <Link href="/register"><Button variant="outline">Registrarse</Button></Link>
           </div>
@@ -86,8 +86,8 @@ export default function AppHeader({ whatsappPhone }) {
                 <Link href="/planes" onClick={() => setMenuOpen(false)}>
                   <Button variant="ghost" className="w-full">Planes</Button>
                 </Link>
-                <Link href="/soluciones" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full">Soluciones a medida</Button>
+                <Link href="/software-a-medida" onClick={() => setMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full">Software a medida</Button>
                 </Link>
                 <Link href="/login" onClick={() => setMenuOpen(false)}>
                   <Button variant="outline" className="w-full">Iniciar sesión</Button>
