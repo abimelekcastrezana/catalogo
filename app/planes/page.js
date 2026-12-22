@@ -185,6 +185,13 @@ export default function PlanesPage() {
         )}
       </section>
 
+      <p className="mx-auto max-w-3xl text-center text-sm text-[var(--muted)]">
+        ¿Necesitas algo más grande, como pagos en línea, IA por WhatsApp u Odoo?{' '}
+        <Link href="/soluciones" className="font-bold text-[var(--accent-text)] hover:underline">
+          Conoce las soluciones a medida
+        </Link>
+      </p>
+
       <section aria-labelledby="faq-title" className="mx-auto max-w-3xl space-y-4">
         <h2 id="faq-title" className="m-0 text-xl font-extrabold sm:text-2xl">Preguntas frecuentes</h2>
         <div className="space-y-3">
