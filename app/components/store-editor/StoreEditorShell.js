@@ -6,6 +6,8 @@ import PlanLine from './PlanLine';
 import VendorTabs from './VendorTabs';
 import StoreQrButton from './StoreQrButton';
 import { getPlan } from '@/app/lib/plans';
+import { normalizeTapiLook } from '@/app/lib/tapi';
+import TapiDock from '@/app/components/tapi/TapiDock';
 
 // Encabezado compartido de "Editar tienda" (admin y vendedor): título, link público + QR,
 // iconos de tema / volver / cerrar sesión y pestañas.
@@ -53,6 +55,22 @@ export default function StoreEditorShell({ vendor, basePath, backHref, role = 'v
         </CardHeader>
       </Card>
       {children}
+      {/* Tapi solo en el panel del vendedor (el admin no lo ve). */}
+      {role === 'vendor' && process.env.OLLAMA_URL && vendor.assistantEnabled !== false && (
+        // Espacio para que la bolita no tape lo último de la página.
+        <div aria-hidden="true" className="h-12" />
+      )}
+      {role === 'vendor' && (
+        <TapiDock
+          vendorId={vendor.id}
+          storeName={vendor.name}
+          hasLogo={Boolean(vendor.logoUrl)}
+          hasSlogan={Boolean(vendor.slogan?.trim())}
+          initialLook={normalizeTapiLook(vendor.assistantLook)}
+          initialEnabled={vendor.assistantEnabled !== false}
+          available={Boolean(process.env.OLLAMA_URL)}
+        />
+      )}
     </main>
   );
 }

@@ -121,7 +121,11 @@ export default function VendorCard({ vendor }) {
         </div>
         <div className="space-y-0.5 text-sm text-[var(--muted)]">
           <p className="m-0">WhatsApp: {vendor.whatsappPhone}</p>
-          <p className="m-0">Email: {userEmail}</p>
+          <p className="m-0">
+            Email: {userEmail}
+            {vendor.Users?.[0]?.emailVerifiedAt && <span className="ml-1.5 font-bold text-[var(--success)]">(confirmado)</span>}
+          </p>
+          {vendor.creationSource === 'self' && <p className="m-0">Se registró sola{vendor.onboardingStatus === 'completed' ? ' · terminó sus primeros pasos' : ''}</p>}
           {(vendor.tag1 || vendor.tag2) && (
             <p className="m-0">Tags: {[vendor.tag1, vendor.tag2].filter(Boolean).join(', ')}</p>
           )}

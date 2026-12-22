@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/app/components/ui/card';
 
 // Vista "Perfil" compartida. El formulario muestra más campos solo para el admin.
 export default async function ProfileView({ vendorId, role }) {
-  const vendor = await db.Vendor.findByPk(vendorId, role === 'admin' ? { include: [{ model: db.User }] } : undefined);
+  const vendor = await db.Vendor.findByPk(vendorId, role === 'admin' ? { include: [{ model: db.User, attributes: ['id', 'email', 'emailVerifiedAt'] }] } : undefined);
   if (!vendor) return null;
 
   return (

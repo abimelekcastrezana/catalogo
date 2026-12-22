@@ -28,6 +28,11 @@ module.exports = (sequelize) => {
       allowNull: false,
       defaultValue: 'vendor',
     },
+    // NULL = correo sin verificar (solo obligatorio para cuentas que se registraron solas).
+    emailVerifiedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   }, {
     tableName: 'users',
     timestamps: true,

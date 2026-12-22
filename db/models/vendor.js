@@ -80,6 +80,37 @@ module.exports = (sequelize) => {
       type: DataTypes.DATEONLY,
       allowNull: true,
     },
+    // Quién creó la tienda: 'self', 'admin' o 'agent'. NULL = tienda anterior al autoservicio.
+    creationSource: {
+      type: DataTypes.STRING(10),
+      allowNull: true,
+      validate: { isIn: [['self', 'admin', 'agent']] },
+    },
+    // Primeros pasos: NULL (no aplica), 'pending', 'manual', 'assistant', 'completed', 'dismissed'.
+    onboardingStatus: {
+      type: DataTypes.STRING(12),
+      allowNull: true,
+      validate: { isIn: [['pending', 'manual', 'assistant', 'completed', 'dismissed']] },
+    },
+    onboardingCompletedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    // Asistente Tapi: visible o no, y su personalización ({ name, color, accessory }).
+    assistantEnabled: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
+    },
+    assistantLook: {
+      type: DataTypes.JSONB,
+      allowNull: true,
+    },
+    // Lo que Tapi aprendió de la tienda (giro, tono). Texto corto.
+    assistantNotes: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
   }, {
     tableName: 'vendors',
     timestamps: true,

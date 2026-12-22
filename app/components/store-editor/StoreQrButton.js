@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { OPEN_QR_EVENT } from '@/app/lib/editor-events';
 import * as Dialog from '@radix-ui/react-dialog';
 import { QrCode, X, Copy, Download, Check } from 'lucide-react';
 import { iconActionClass } from '@/app/components/iconActionClass';
@@ -131,6 +132,13 @@ export default function StoreQrButton({ url, label, logoSrc, slug }) {
       setStatus('No se pudo generar el QR.');
     }
   }
+
+  // Los primeros pasos ("Comparte tu tienda") y Tapi abren este mismo diálogo.
+  useEffect(() => {
+    const openFromOutside = () => onOpenChange(true);
+    window.addEventListener(OPEN_QR_EVENT, openFromOutside);
+    return () => window.removeEventListener(OPEN_QR_EVENT, openFromOutside);
+  });
 
   function onOpenChange(next) {
     setOpen(next);

@@ -2,7 +2,15 @@
 
 Referencia para cualquier página o componente nuevo. Estilo: marca terracota con una sensación
 tipo Duolingo en formas y movimiento (botones con volumen, bordes de 2px, esquinas redondeadas,
-tipografía redondeada). Sin ilustraciones: solo UI. La única mascota es la del logo.
+tipografía redondeada). Sin ilustraciones: solo UI. La única mascota es Tapi (la del logo).
+
+**Tapi en el panel** (decisión del 2026-12-22): además del logo, Tapi aparece como asistente en el
+panel del vendedor (bolita, ventana del chat, primeros pasos, estado vacío de Productos y "confirma tu
+correo"). Siempre con `app/components/tapi/TapiAvatar.js`: el Tapi 3D de los videos **pre-renderizado** en
+WebP (`public/tapi/`), sin three.js en la página. Cuadro fijo (~7 KB): quieto en la bolita, con un
+"respirar" en CSS en las tarjetas; el loop animado (~120 KB) solo dentro de la ventana de Tapi, que se descarga al
+abrirla. Colores (naranja, morado, rosa, turquesa) y ropita en `app/lib/tapi.js`; se regeneran con el
+kit `~/Documents/videos/tapi-web` (`node render.mjs`). Son de ilustración, no de interfaz.
 
 **Logo:** Tapi en naranja plano (`public/tapi.svg`) + «tiendatap» en minúsculas, peso 900, color
 `--tapi`. `--tapi` es solo para el logo. El favicon, los iconos (`app/favicon.ico`,
