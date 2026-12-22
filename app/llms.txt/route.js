@@ -27,10 +27,15 @@ export function GET() {
 - Directorio de tiendas por estado en la página principal.
 - Panel para que el negocio administre productos, categorías y la información de su tienda.
 
+## Soluciones a medida
+
+Servicio aparte de la plataforma: integración de pagos (Mercado Pago, Stripe), asistentes de inteligencia artificial por WhatsApp, agentes, MCPs, ERP con Odoo, sistemas empresariales a medida, apps de escritorio y alojamiento. Se agenda una llamada para cotizar.
+
 ## Enlaces
 
 - [Inicio y directorio de tiendas](${SITE_URL}/)
 - [Planes y precios](${SITE_URL}/planes)
+- [Soluciones de software a medida](${SITE_URL}/soluciones)
 - [Crear una tienda gratis](${SITE_URL}/register)
 `;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
