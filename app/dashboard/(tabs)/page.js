@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { getUserSession } from '@/lib/auth/getSession';
 import AccessMessage from '@/app/components/store-editor/AccessMessage';
 import ProductsView from '@/app/components/store-editor/ProductsView';
+import FirstSteps from '@/app/components/onboarding/FirstSteps';
+import db from '@/db/index.js';
 import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card';
 import { Button } from '@/app/components/ui/button';
 
@@ -31,5 +33,11 @@ export default async function DashboardPage({ searchParams }) {
   }
 
   // vendorId SIEMPRE de la sesión.
-  return <ProductsView vendorId={session.user.vendorId} basePath="/dashboard" role="vendor" searchParams={searchParams} />;
+  const vendor = await db.Vendor.findByPk(session.user.vendorId);
+  return (
+    <>
+      {vendor && <FirstSteps vendor={vendor} />}
+      <ProductsView vendorId={session.user.vendorId} basePath="/dashboard" role="vendor" searchParams={searchParams} />
+    </>
+  );
 }

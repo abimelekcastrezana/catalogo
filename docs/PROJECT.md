@@ -24,6 +24,15 @@
 ### Auth y cuentas
 - Registro de vendor (crea `User` + `Vendor` juntos) y login vía NextAuth Credentials.
 - Roles `admin` / `vendor` en el modelo `User`.
+- **Un solo motor de creación** (`createStore` en `lib/services/vendorService.js`): lo usan el admin,
+  el MCP y el registro público. `Vendor.creationSource` guarda quién creó la tienda (`self`, `admin`,
+  `agent`; NULL = anterior). Detalle y reglas en `docs/AUTOSERVICIO.md`.
+- **Correo verificado** (`User.emailVerifiedAt`) con código de 6 dígitos por Resend. Obligatorio solo
+  para quien se registra solo; las cuentas del admin y las anteriores entran como siempre y pueden
+  confirmarlo desde Perfil. Confirmarlo habilita **entrar con enlace** al correo y **recuperar la
+  contraseña** (`/login/enlace`, `/login/recuperar`); esos enlaces solo se mandan a correos verificados.
+- Registro simplificado: la dirección (slug) sale sola del nombre y se revisa si está libre;
+  contraseña de mínimo 8. Correos sin distinguir mayúsculas al registrar y al entrar.
 
 ### Tiendas de cualquier país
 - Cada tienda tiene país (`Vendor.country`, ISO 3166-1; lista con ladas en `app/lib/countries.js`).
@@ -215,6 +224,24 @@
   y **eliminar** — misma UI (`SortableCategoryList`) y mismas capacidades que el dashboard de
   vendor, antes solo tenía reorder.
 
+### Primeros pasos y asistente Tapi
+- Tiendas que se registraron solas ven en Productos "¿Cómo quieres armar tu tienda?": **con Tapi**
+  (chat) o **yo solo** (lista de pasos calculada con sus datos: 3 productos con foto, frase, logo,
+  categorías si el plan las trae, compartir).
+  Estado en `Vendor.onboardingStatus`; se puede ocultar y volver a ver desde Perfil.
+- **Tapi**: bolita flotante en el panel del vendedor (no en el admin ni en la tienda pública). Ventana
+  con Tapi arriba y chat abajo; en escritorio parte la pantalla con ancho ajustable, en celular es
+  hoja inferior. Es el **Tapi 3D de los videos**, pre-renderizado (`public/tapi/`, 4 colores × 6
+  prendas; ~7 KB el cuadro fijo, ~120 KB el loop que solo carga la ventana). Tocar a Tapi muestra un
+  lápiz para cambiarle nombre, color y ropita (`Vendor.assistantLook`). Se oculta y regresa desde Perfil (`Vendor.assistantEnabled`).
+- Usa el Qwen propio (Ollama) desde el servidor y las **mismas herramientas del MCP** (`lib/tools`).
+  Leer lo hace solo; **cualquier cambio se propone y el usuario lo confirma** con botones (propuesta
+  firmada; repetirla no duplica). Si Ollama no responde, Tapi lo dice y el panel sigue igual.
+- Tapi guía en orden (logo → productos → fotos → frase → compartir; logo y fotos se suben en el chat y se pueden dejar para después). Lo común no depende del modelo: botones fijos «Nuevo producto», «Subir foto», «Mi logo», «Mi frase» (y escribirlo, p. ej. "quiero subir otro producto") abren tarjetas que actúan directo con `/api/assistant/quick` (mismas herramientas del MCP); las frases que propone Tapi se eligen tocándolas. Si el modelo dice que hizo algo sin hacerlo, o pide permiso con palabras, el servidor descarta esa respuesta y lo corrige. Frases: tarjeta con 3 opciones de una consulta aparte (`/api/assistant/slogans`). Memoria interna: plática por tienda en `assistant_conversations` y notas en `vendors.assistantNotes` (ver `docs/AUTOSERVICIO.md`), propone frases según lo que
+  vende, pide la foto de cada producto nuevo con un botón dentro del chat (`/api/assistant/upload`,
+  misma validación que el MCP), duplica productos y, si el plan trae pedidos, los revisa y cambia
+  su estado.
+
 ### Dashboard de vendedor (`/dashboard`)
 - CRUD de productos: crear, editar, **duplicar**, **habilitar/deshabilitar**.
 - Variantes de producto (nombre, precio opcional, foto opcional) — ver `Pendientes`.
@@ -302,10 +329,16 @@
   va junto con los pagos: 5 días antes de que termine hay que avisar al vendor y pedirle que
   registre sus datos de pago, y decidir qué pasa si no paga. Las tiendas legadas (las que existían al lanzar los planes, 2026-10-12) se quedan en Max
   y su primer año vence el **2027-10-12**; no se les baja de plan.
+- **Autoservicio** (`docs/AUTOSERVICIO.md`): falta configurar Resend (cuenta, dominio y variables) y
+  `OLLAMA_URL` en producción; después, cobro con Mercado Pago desde el panel. Invitación por correo
+  desde el admin: pospuesta (hoy el admin pasa las credenciales).
 - (agregar aquí lo que vaya surgiendo)
 
 ## Changelog reciente
 
+- **2026-12-22** — autoservicio (rama `feat/autoservicio`, sin desplegar): registro con el mismo motor
+  que el admin, verificación de correo con Resend, entrar con enlace y recuperar contraseña, primeros
+  pasos y el asistente Tapi (Qwen) personalizable.
 - **2026-12-14** — logo nuevo: Tapi en naranja plano y «tiendatap» en naranja en el encabezado;
   favicon, icono de Apple e imagen para compartir usan la foto de perfil de las redes.
 - **2026-12-14** — Plan Go ($79 al mes) sustituye a Plus y Max; armado opcional de $299; el tablero

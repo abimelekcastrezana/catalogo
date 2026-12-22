@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { NEW_PRODUCT_EVENT } from '@/app/lib/editor-events';
 import { Plus, Ticket } from 'lucide-react';
 import AddProductForm from './AddProductForm';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/app/components/ui/sheet';
@@ -12,6 +13,13 @@ export default function AddProductCard({ vendorId, categories, apiBase = '/api/v
   const open = kind !== null;
   const isCard = kind === 'card';
   const atLimit = isAtLimit(plan.maxProducts, productCount);
+
+  // Los primeros pasos y Tapi abren el formulario sin tener que buscar el botón.
+  useEffect(() => {
+    const open = () => { if (!atLimit) setKind('product'); };
+    window.addEventListener(NEW_PRODUCT_EVENT, open);
+    return () => window.removeEventListener(NEW_PRODUCT_EVENT, open);
+  }, [atLimit]);
 
   return (
     <>

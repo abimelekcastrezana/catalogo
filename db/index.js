@@ -22,6 +22,8 @@ const OrderStatusEvent = require('./models/orderStatusEvent')(sequelize);
 const ApiKey = require('./models/apiKey')(sequelize);
 const ApiAudit = require('./models/apiAudit')(sequelize);
 const ApiUploadLink = require('./models/apiUploadLink')(sequelize);
+const AuthToken = require('./models/authToken')(sequelize);
+const AssistantConversation = require('./models/assistantConversation')(sequelize);
 
 // Relacionamientos
 Vendor.hasMany(Category, { foreignKey: 'vendorId' });
@@ -83,4 +85,6 @@ module.exports = {
   ApiKey,
   ApiAudit,
   ApiUploadLink,
+  AuthToken,
+  AssistantConversation,
 };

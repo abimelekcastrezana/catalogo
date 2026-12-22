@@ -396,6 +396,25 @@ img { max-width: 100%; display: block; }
 }
 .order-flash { animation: order-flash 1.6s ease-in-out 5; }
 
+/* ── Tapi (asistente) ─────────────────────────────────────────
+   En escritorio la ventana de Tapi parte la pantalla: el panel se recorre (padding) en vez de
+   quedar tapado. --tapi-w lo ajusta la barra de arrastre. */
+/* Tapi "respira": el cuadro 3D fijo sube, se estira un poco y vuelve (casi gratis, sin el loop). */
+@keyframes tapi-breathe { 0%, 100% { translate: 0 0; scale: 1 1; } 50% { translate: 0 -3%; scale: 0.985 1.015; } }
+.tapi-breathe { animation: tapi-breathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes tapi-think { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+.tapi-thinking { animation: tapi-think 900ms ease-in-out infinite; }
+@keyframes tapi-dot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+.tapi-dot { animation: tapi-dot 1.2s ease-in-out infinite; }
+.tapi-dot:nth-child(2) { animation-delay: 150ms; }
+.tapi-dot:nth-child(3) { animation-delay: 300ms; }
+@media (min-width: 1024px) {
+  html.tapi-open body { padding-right: var(--tapi-w, 420px); }
+  html.tapi-resizing, html.tapi-resizing * { cursor: col-resize !important; user-select: none; }
+}
+@keyframes tapi-panel-in { from { translate: 24px 0; opacity: 0; } }
+.tapi-panel-in { animation: tapi-panel-in 220ms var(--ease-out); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

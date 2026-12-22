@@ -24,7 +24,8 @@ export default async function AdminPage({ searchParams }) {
 
   const searchSlug = (resolvedSearchParams?.slug || '').trim().toLowerCase();
   const vendors = await db.Vendor.findAll({
-    include: [{ model: db.User }],
+    // Solo lo que la tarjeta muestra: el hash de la contraseña nunca debe llegar al navegador.
+    include: [{ model: db.User, attributes: ['id', 'email', 'emailVerifiedAt'] }],
     order: [['createdAt', 'DESC']],
   });
   const visibleVendors = vendors

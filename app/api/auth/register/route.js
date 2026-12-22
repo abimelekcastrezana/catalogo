@@ -1,82 +1,41 @@
 import { NextResponse } from 'next/server';
-import { isReservedSlug, RESERVED_SLUG_ERROR } from '@/app/lib/reserved-slugs';
-import bcrypt from 'bcrypt';
-import { DEFAULT_COUNTRY, isCountryCode } from '@/app/lib/countries';
+import { DEFAULT_COUNTRY } from '@/app/lib/countries';
+import { allowRequest, clientIp } from '@/lib/rate-limit';
+import { createStore } from '@/lib/services/vendorService';
+import { MIN_PASSWORD_LENGTH, sendVerificationCode } from '@/lib/services/accountService';
+import { serviceErrorResponse } from '@/lib/services/serviceError';
 
-async function getDb() {
-  const dbModule = await import('../../../../db/index.js');
-  const db = dbModule.default || dbModule;
-  return db;
-}
-
+// Registro público: mismo motor que el admin (createStore) con origen 'self'. Solo se toman los
+// campos del formulario; el plan, la fecha y el origen NUNCA salen del body.
 export async function POST(request) {
-  const { Vendor, User } = await getDb();
-  const body = await request.json();
+  if (!allowRequest(`register:${clientIp(request)}`, { limit: 10, windowMs: 3600000 })) {
+    return NextResponse.json({ error: 'Demasiados registros desde esta conexión. Intenta más tarde.' }, { status: 429 });
+  }
+
+  const body = await request.json().catch(() => ({}));
   const { email, password, vendorName, slug, whatsappPhone, country = DEFAULT_COUNTRY } = body;
-  // El registro público siempre crea vendedores; los admin se asignan fuera de este endpoint.
-  const userRole = 'vendor';
 
   if (!email || !password || !vendorName || !slug || !whatsappPhone) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
-
-  if (!isCountryCode(country)) {
-    return NextResponse.json({ error: 'País inválido' }, { status: 400 });
+  if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+    return NextResponse.json({ error: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.` }, { status: 400 });
   }
-
-  const existingUser = await User.findOne({ where: { email } });
-  if (existingUser) {
-    return NextResponse.json({ error: 'Email already exists' }, { status: 409 });
-  }
-
-  const slugRegex = /^[A-Za-z0-9-]+$/;
-  const existingVendor = await Vendor.findOne({ where: { slug } });
-  if (existingVendor) {
-    return NextResponse.json({ error: 'Vendor slug already exists' }, { status: 409 });
-  }
-  if (!slugRegex.test(slug)) {
-    return NextResponse.json({ error: 'Invalid slug. Only letters, numbers and hyphens allowed.' }, { status: 400 });
-  }
-
-  if (isReservedSlug(slug)) {
-    return NextResponse.json({ error: RESERVED_SLUG_ERROR }, { status: 400 });
-  }
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailPattern.test(email)) {
-    return NextResponse.json({ error: 'Invalid email' }, { status: 400 });
-  }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-  const transaction = await Vendor.sequelize.transaction();
 
   try {
-    const newVendor = await Vendor.create({
-      name: vendorName,
-      slug,
-      whatsappPhone,
-      country,
-    }, { transaction });
+    const { vendor, user } = await createStore(
+      { email, password, name: vendorName, slug, whatsappPhone, country },
+      { source: 'self' },
+    );
 
-    const newUser = await User.create({
-      email,
-      password: hashedPassword,
-      vendorId: newVendor.id,
-      role: userRole,
-    }, { transaction });
-
-    await transaction.commit();
+    // El código sale de una vez; si el correo falla, la cuenta queda creada y puede reenviarlo.
+    sendVerificationCode(user.id).catch((error) => console.error('No se envió el código de verificación', error?.message));
 
     return NextResponse.json({
-      user: { id: newUser.id, email: newUser.email, vendorId: newVendor.id },
-      vendor: { id: newVendor.id, slug: newVendor.slug, name: newVendor.name },
+      user: { id: user.id, email: user.email, vendorId: vendor.id },
+      vendor: { id: vendor.id, slug: vendor.slug, name: vendor.name },
     }, { status: 201 });
   } catch (error) {
-    await transaction.rollback();
-    if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
-      return NextResponse.json({ error: error.errors?.[0]?.message || 'Validation error' }, { status: 400 });
-    }
-    console.error('Registration error:', error);
-    return NextResponse.json({ error: 'Server error creating account' }, { status: 500 });
+    return serviceErrorResponse(error, 'Server error creating account');
   }
 }

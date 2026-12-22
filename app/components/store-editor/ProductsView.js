@@ -12,6 +12,7 @@ import PlanUsage from '@/app/components/PlanUsage';
 import { getPlan } from '@/app/lib/plans';
 import { visibleProductIds } from '@/lib/plan-limits';
 import { withSortedRelations } from '@/app/lib/products';
+import EmptyProducts from './products/EmptyProducts';
 
 const ITEMS_PER_PAGE = 12;
 
@@ -118,7 +119,9 @@ export default async function ProductsView({ vendorId, basePath, role, searchPar
       {/* Grid de productos */}
       <Card className="border-[var(--border)] bg-[var(--surface)]">
         <CardContent className="pt-6">
-          {products.length === 0 ? (
+          {products.length === 0 && role === 'vendor' && !categoryId ? (
+            <EmptyProducts />
+          ) : products.length === 0 ? (
             <div className="text-center py-12 space-y-3">
               <Package className="mx-auto h-10 w-10 text-[var(--muted)]" strokeWidth={1.5} aria-hidden="true" />
               <p className="text-[var(--muted)]">No hay productos aún.</p>
