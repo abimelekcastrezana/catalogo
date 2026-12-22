@@ -61,14 +61,14 @@
   frecuentes (planes y precios salen de `app/lib/plans.js`). Free lleva a registrarse; Go y el
   armado abren WhatsApp de contacto (`CONTACT_WHATSAPP`). Enlazada desde el header, la home, el
   registro y el dashboard.
-- Página pública **`/soluciones`**: consultoría de software a medida, servicio aparte de la plataforma
+- Página pública **`/software-a-medida`** (menú "Software a medida"; `/soluciones` redirige aquí): consultoría de software a medida, servicio aparte de la plataforma
   (pagos con Mercado Pago/Stripe, asistente de IA por WhatsApp, agentes, MCPs, Odoo, sistemas
   empresariales, apps de escritorio, alojamiento). Proyectos reales (TiendaTap y pizarronaereo.com),
   compromisos, proceso, tecnología y preguntas. "Agendar llamada" baja a la sección
   `#agendar`, con la agenda de citas de Google Calendar insertada (cada reserva crea su Google Meet;
   enlaces en la página, son públicos) y WhatsApp de la consultoría (fijo en la página, distinto de `CONTACT_WHATSAPP`) como alternativa. Sin cifras,
   logos ni testimonios inventados: solo lo que existe. Enlazada desde el header, `/planes`, sitemap y llms.txt.
-- Slugs reservados (`app/lib/reserved-slugs.js`: `planes`, `soluciones`, `admin`, `login`…) para que ninguna
+- Slugs reservados (`app/lib/reserved-slugs.js`: `planes`, `soluciones`, `software-a-medida`, `admin`, `login`…) para que ninguna
   tienda quede tapada por una página de la app.
 - Por ahora el plan solo lo asigna el admin (al crear o editar la tienda). El registro público
   arranca en Free; las tiendas que existían antes de esta feature quedaron en Max.

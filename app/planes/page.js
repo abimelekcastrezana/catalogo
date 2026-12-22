@@ -187,8 +187,8 @@ export default function PlanesPage() {
 
       <p className="mx-auto max-w-3xl text-center text-sm text-[var(--muted)]">
         ¿Necesitas algo más grande, como pagos en línea, IA por WhatsApp u Odoo?{' '}
-        <Link href="/soluciones" className="font-bold text-[var(--accent-text)] hover:underline">
-          Conoce las soluciones a medida
+        <Link href="/software-a-medida" className="font-bold text-[var(--accent-text)] hover:underline">
+          Conoce nuestro desarrollo de software a medida
         </Link>
       </p>
 
