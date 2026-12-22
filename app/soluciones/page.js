@@ -23,15 +23,37 @@ import {
 } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import JsonLd from '@/app/components/JsonLd';
-import { SITE_URL, SITE_NAME } from '@/app/lib/site';
+import { SITE_URL, SITE_NAME, SITE_LOGO } from '@/app/lib/site';
 
+
+const PAGE_TITLE = 'Desarrollo de software a medida en México';
+const PAGE_DESCRIPTION =
+  'Desarrollamos software a medida para tu empresa: pagos con Mercado Pago y Stripe, IA por WhatsApp, Odoo, apps y alojamiento. Agenda una llamada sin costo.';
 
 export const metadata = {
-  title: 'Consultoría de software a medida: pagos, IA por WhatsApp, Odoo, apps y más',
-  description:
-    'El equipo de TiendaTap diseña, construye y aloja software para tu empresa: pagos con Mercado Pago y Stripe, asistentes de IA por WhatsApp, agentes, MCPs, Odoo, sistemas empresariales, apps de escritorio y alojamiento. Agenda una llamada sin costo.',
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   alternates: { canonical: '/soluciones' },
+  // Sin esto, al compartir el enlace se ve la vista previa de la página principal.
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'es_MX',
+    url: '/soluciones',
+    title: `${PAGE_TITLE} | ${SITE_NAME}`,
+    description: PAGE_DESCRIPTION,
+    images: [{ url: SITE_LOGO, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: 'summary',
+    title: `${PAGE_TITLE} | ${SITE_NAME}`,
+    description: PAGE_DESCRIPTION,
+    images: [SITE_LOGO],
+  },
 };
+
+// WhatsApp de la consultoría (no el CONTACT_WHATSAPP general de la plataforma).
+const CHAT_WHATSAPP = '524623972014';
 
 // Todo lo que dice esta página debe ser cierto hoy: sin cifras, logos ni testimonios inventados.
 
@@ -227,6 +249,9 @@ const STRUCTURED_DATA = [
     '@type': 'ProfessionalService',
     name: `${SITE_NAME} · Soluciones a medida`,
     url: `${SITE_URL}/soluciones`,
+    description: PAGE_DESCRIPTION,
+    image: `${SITE_URL}${SITE_LOGO}`,
+    telephone: `+${CHAT_WHATSAPP}`,
     areaServed: 'MX',
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
@@ -253,9 +278,6 @@ const STRUCTURED_DATA = [
 const BOOKING_URL = 'https://calendar.app.google/A3FH2worDfY2sesy7';
 const BOOKING_EMBED_URL =
   'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1qKrlY2taUKAbKIbEK1bKAL2SDcliw8Ril1_jKaRdUGicboBQkPPVMaJBhU6wrYS38WYw_5kyI?gv=true&hl=es';
-
-// WhatsApp de la consultoría (no el CONTACT_WHATSAPP general de la plataforma).
-const CHAT_WHATSAPP = '524623972014';
 
 function getChatHref() {
   const text = 'Hola, tengo una duda sobre las soluciones a medida de TiendaTap.';
