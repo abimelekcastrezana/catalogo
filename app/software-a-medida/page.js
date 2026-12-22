@@ -33,13 +33,13 @@ const PAGE_DESCRIPTION =
 export const metadata = {
   title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
-  alternates: { canonical: '/soluciones' },
+  alternates: { canonical: '/software-a-medida' },
   // Sin esto, al compartir el enlace se ve la vista previa de la página principal.
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,
     locale: 'es_MX',
-    url: '/soluciones',
+    url: '/software-a-medida',
     title: `${PAGE_TITLE} | ${SITE_NAME}`,
     description: PAGE_DESCRIPTION,
     images: [{ url: SITE_LOGO, alt: SITE_NAME }],
@@ -248,7 +248,7 @@ const STRUCTURED_DATA = [
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
     name: `${SITE_NAME} · Soluciones a medida`,
-    url: `${SITE_URL}/soluciones`,
+    url: `${SITE_URL}/software-a-medida`,
     description: PAGE_DESCRIPTION,
     image: `${SITE_URL}${SITE_LOGO}`,
     telephone: `+${CHAT_WHATSAPP}`,

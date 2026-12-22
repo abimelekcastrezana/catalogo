@@ -35,7 +35,7 @@ Servicio aparte de la plataforma: integración de pagos (Mercado Pago, Stripe), 
 
 - [Inicio y directorio de tiendas](${SITE_URL}/)
 - [Planes y precios](${SITE_URL}/planes)
-- [Soluciones de software a medida](${SITE_URL}/soluciones)
+- [Desarrollo de software a medida](${SITE_URL}/software-a-medida)
 - [Crear una tienda gratis](${SITE_URL}/register)
 `;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
