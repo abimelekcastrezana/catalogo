@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { MessageCircle, SendHorizontal, Sparkles, X } from 'lucide-react';
 import TapiAvatar from '@/app/components/tapi/TapiAvatar';
 import { Button } from '@/app/components/ui/button';
@@ -15,6 +15,13 @@ import {
 // ocupado o apagado, contesta con la pregunta frecuente más parecida; si se pasa del límite, WhatsApp.
 // El objetivo es que se registre: adentro, su propio Tapi le arma la tienda.
 
+// La tarjeta de registro se descarga hasta que la piden.
+const ChatSignup = dynamic(() => import('./ChatSignup'), { ssr: false, loading: () => null });
+
+// "Quiero crear mi tienda", "regístrame", "va, hagámosla": abre el registro sin pasar por el modelo.
+const WANTS_SIGNUP = /\b(registr\w*|reg[ií]strame|crear?\s+(mi|una)\s+(tienda|cuenta)|abrir\s+(mi|una)\s+tienda|quiero\s+(mi|una|la)\s+tienda|empez(ar|emos)|hag[aá]mosla)\b/i;
+
+const plain = (t) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '');
 const uid = () => Math.random().toString(36).slice(2, 10);
 const HISTORY = 8; // el servidor también recorta
 
@@ -53,6 +60,16 @@ export default function PublicTapiPanel({ open, onClose, whatsappPhone }) {
   const add = (...items) => setMessages((prev) => [...prev, ...items.map((m) => ({ id: uid(), ...m }))]);
   const userCount = messages.filter((m) => m.role === 'user').length;
 
+  // "Crear mi tienda gratis": Tapi abre el registro aquí mismo (una sola tarjeta).
+  const startSignup = () => {
+    setMessages((prev) => (prev.some((m) => m.kind === 'signup')
+      ? prev
+      : [...prev, { id: uid(), role: 'assistant', content: '¡Va! Con estos datos creo tu tienda. Sin contraseña: te llega un código a tu correo.' }, { id: uid(), role: 'assistant', kind: 'signup' }]));
+  };
+  const cancelSignup = () => setMessages((prev) => prev.filter((m) => m.kind !== 'signup'));
+  // Lo que el visitante contó (para el Tapi de su panel).
+  const said = messages.filter((m) => m.role === 'user').map((m) => m.content);
+
   // Sin el modelo: la pregunta frecuente más parecida, o el menú de preguntas y WhatsApp.
   const fallback = useCallback((said) => {
     const q = matchQuestion(said);
@@ -73,6 +90,8 @@ export default function PublicTapiPanel({ open, onClose, whatsappPhone }) {
     const userMsg = { id: uid(), role: 'user', content: said };
     const history = [...messages, userMsg];
     setMessages(history);
+
+    if (WANTS_SIGNUP.test(plain(said))) { startSignup(); return; }
 
     // Plática larga: cerrar invitando a registrarse (también cuida el servidor).
     if (userCount + 1 > PUBLIC_TAPI_SOFT_LIMIT) {
@@ -154,7 +173,9 @@ export default function PublicTapiPanel({ open, onClose, whatsappPhone }) {
       </header>
 
       <div ref={listRef} aria-live="polite" className="flex flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-4">
-        {messages.map((m) => (
+        {messages.map((m) => (m.kind === 'signup' ? (
+          <ChatSignup key={m.id} said={said} onCancel={cancelSignup} />
+        ) : (
           <div key={m.id} className={`flex flex-col gap-2 ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
             <p
               className={`m-0 max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-snug ${
@@ -188,7 +209,7 @@ export default function PublicTapiPanel({ open, onClose, whatsappPhone }) {
               </Button>
             )}
           </div>
-        ))}
+        )))}
         {waiting && (
           <div className="flex w-fit gap-1 rounded-2xl rounded-bl-md bg-[var(--surface-strong)] px-3.5 py-3" aria-label="Tapi está escribiendo">
             <span className="tapi-dot h-1.5 w-1.5 rounded-full bg-[var(--muted)]" />
@@ -199,10 +220,10 @@ export default function PublicTapiPanel({ open, onClose, whatsappPhone }) {
       </div>
 
       <div className="space-y-2.5 border-t-2 border-[var(--border)] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+        {/* Con el registro abierto, los botones de abajo ya sobran. */}
+        {!messages.some((m) => m.kind === 'signup') && (
         <div className="flex items-center gap-1">
-          <Button asChild size="sm">
-            <Link href="/register">Crear mi tienda gratis</Link>
-          </Button>
+          <Button type="button" size="sm" onClick={startSignup}>Crear mi tienda gratis</Button>
           <Button asChild size="sm" variant="ghost" className="px-2.5">
             <a href={whatsappHref(whatsappPhone, 'armado')} target="_blank" rel="noopener noreferrer">Que me la armen</a>
           </Button>
@@ -210,6 +231,7 @@ export default function PublicTapiPanel({ open, onClose, whatsappPhone }) {
             <a href={whatsappHref(whatsappPhone, 'go')} target="_blank" rel="noopener noreferrer">Plan Go</a>
           </Button>
         </div>
+        )}
         <form onSubmit={send} className="flex items-center gap-2">
           <input
             ref={inputRef}

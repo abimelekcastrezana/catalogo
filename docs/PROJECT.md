@@ -340,6 +340,10 @@
 
 ## Changelog reciente
 
+- **2026-12-23** — **Registro dentro del chat de Tapi (home)** (`app/components/home/ChatSignup.js`): "Crear mi
+  tienda gratis" en el chat, o escribir "quiero crear mi tienda", abre una tarjeta (negocio, WhatsApp, correo)
+  y luego la del código; usa el mismo registro y la misma confirmación. Al entrar, lo que contó en la home pasa
+  a las notas del Tapi del panel (`/api/assistant/handoff`, una vez y solo recién creada la tienda).
 - **2026-12-23** — **Registro sin contraseña y entrar con código** (ver `docs/AUTOSERVICIO.md`): el registro
   ya no pide contraseña y entra directo al panel; iniciar sesión es con código de 6 números al correo
   (15 minutos) y la contraseña queda como opción.
