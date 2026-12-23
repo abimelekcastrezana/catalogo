@@ -26,6 +26,7 @@ const PLAN_CARDS = [
       { text: `Hasta ${free.maxProducts} productos`, included: true },
       { text: `2 fotos, nombre, descripción corta (${free.maxDescriptionLength} caracteres) y precio`, included: true },
       { text: 'Tu enlace, código QR y pedidos directo a tu WhatsApp', included: true },
+      { text: `Tapi, tu asistente con IA: ${free.tapiWeekly} mensajes por semana`, included: true },
       { text: 'Categorías, variantes, mayoreo y etiquetas', included: false },
       { text: 'Tablero de pedidos', included: false },
     ],
@@ -38,6 +39,7 @@ const PLAN_CARDS = [
       { text: 'Variantes, precio de mayoreo, etiquetas y descuentos', included: true },
       { text: 'Tu enlace, código QR y pedidos directo a tu WhatsApp', included: true },
       { text: 'Tablero de pedidos: estado, historial y búsqueda', included: true },
+      { text: `Tapi, tu asistente con IA: ${go.tapiWeekly} mensajes por semana`, included: true },
     ],
   },
 ];

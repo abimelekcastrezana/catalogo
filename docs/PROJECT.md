@@ -251,7 +251,8 @@
 - Etiqueta de producto (`badge`: nuevo / oferta / premium / más vendido), seleccionable al
   crear o editar producto, se refleja en la tienda pública.
 - Reorder de productos, incluido reorder por categoría (`SortableProductsByCategory`).
-- Configuración de tienda: logo, slogan, tags, colores de tema, región, teléfono de WhatsApp.
+- Configuración de tienda: logo, slogan, **giro**, colores de tema, región, teléfono de WhatsApp.
+  Las palabras de búsqueda (`tag1`/`tag2`) solo las edita el admin.
 - Toggle online/offline de la tienda (`isOnline` + `OnlineToggle`, `OnlineIndicator` en público).
 
 ### Tienda pública (`/[slug]`)
@@ -277,13 +278,16 @@
 ### SEO y visibilidad en buscadores / IA
 - Metadatos globales en `app/layout.js` (datos en `app/lib/site.js`): título con marca y servicio,
   plantilla "Página | TiendaTap", Open Graph, `metadataBase` desde `NEXTAUTH_URL`.
-- Home: canónica, sección "¿Qué es TiendaTap?" con texto de servicio y datos estructurados
-  `Organization` + `WebSite` (búsqueda). El logo del header ya no es `h1`.
+- Home: canónica, `h1` para vendedores (igual que el título) y datos estructurados `Organization`,
+  `WebSite` (búsqueda), `WebApplication` (planes con precio), `FAQPage` (de `app/lib/home-faq.js`) e
+  `ItemList` de las tiendas mostradas. El logo del header ya no es `h1`.
 - `/planes`: `SoftwareApplication` con los precios de cada plan + `FAQPage`.
-- Tiendas: título "Nombre | TiendaTap", canónica, `Store` con región y un pie "Tienda creada con
+- Tiendas: título "Nombre | TiendaTap", canónica, tipo de schema.org según el giro
+  (`FoodEstablishment`, `Florist`…; sin giro, `Store`) con región, descripción con giro y lugar, y un pie "Tienda creada con
   TiendaTap · Crea la tuya gratis" que enlaza a la home (refuerza la marca).
 - `/robots.txt` y `/sitemap.xml` (home, planes, registro y tiendas activas) generados por la app;
-  `/llms.txt` con el resumen del servicio para asistentes de IA.
+  `/llms.txt` (dinámico) con el resumen del servicio, giros, preguntas frecuentes y el directorio
+  de tiendas por giro (sin demos ni ocultas) para asistentes de IA.
 - Fuera del código (pendiente del dueño): Google Search Console y Bing Webmaster Tools (enviar
   sitemap), redirigir `www` en Cloudflare, decidir si permitir `GPTBot`/`ClaudeBot` (hoy Cloudflare
   los bloquea con 403) y presencia de marca en otros sitios.
@@ -335,6 +339,26 @@
 - (agregar aquí lo que vaya surgiendo)
 
 ## Changelog reciente
+
+- **2026-12-23** — Las tiendas con "demo" en el nombre (muestras para prospectos) no salen en el directorio
+  de la home ni cuentan en sus filtros; siguen abiertas con su enlace.
+- **2026-12-23** — **Límite semanal de Tapi en el panel** (`lib/assistant/usage.js`, tabla `assistant_usage`,
+  `tapiWeekly` en `app/lib/plans.js`): Free 60 y Go/Max 400 mensajes por semana (lunes a domingo, hora de
+  México). Cada respuesta de Tapi cuenta; si no pudo responder, no se cobra. Conteo atómico en la base.
+  Quedan ≤10 → aviso en el chat; al acabarse, tarjeta con la fecha en que se renueva y, en Free, "Ver el
+  Plan Go". El límite se muestra en `/planes`, la home, las preguntas frecuentes y `llms.txt`.
+- **2026-12-23** — **Tapi público en la home** (`app/api/assistant/public`, `lib/assistant/publicTapi.js`,
+  `app/lib/public-tapi.js`, `app/components/home/PublicTapi*.js`): chat sin cuenta y sin herramientas que
+  resuelve dudas y lleva a registrarse (adentro ayuda el Tapi del panel); armado $299 y Plan Go por WhatsApp.
+  Preguntas comunes con respuesta fija (sin modelo). Contexto acotado: últimos 8 mensajes, 500 caracteres
+  cada uno, 3000 en total, respuestas de 220 tokens; a los 10 mensajes cierra invitando a registrarse.
+  Límites por IP: 5/min y 15/día → WhatsApp; máximo 2 pláticas públicas a la vez para no frenar a los
+  vendedores. Si Tapi está ocupado o apagado, contesta con la pregunta frecuente más parecida. No se guarda.
+- **2026-12-23** — home para vendedores (rama `feat/home-vendedores`): portada con Tapi (asistente con
+  IA) armando una tienda en un celular, la oportunidad, lo que hace Tapi, cómo llegan los pedidos (tienda
+  real + mensaje de WhatsApp), 3 pasos, directorio, planes, preguntas frecuentes y cierre. **Giros fijos**
+  (`app/lib/business-types.js`, columna `vendors.businessType`): filtros de la home, selector en Perfil,
+  paso de primeros pasos, Tapi y herramientas MCP; la migración adivina el giro de las tiendas existentes.
 
 - **2026-12-22** — autoservicio (rama `feat/autoservicio`, sin desplegar): registro con el mismo motor
   que el admin, verificación de correo con Resend, entrar con enlace y recuperar contraseña, primeros

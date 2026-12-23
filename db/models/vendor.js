@@ -36,6 +36,11 @@ module.exports = (sequelize) => {
       type: DataTypes.STRING,
       allowNull: true,
     },
+    // Giro del negocio (clave de app/lib/business-types.js) para el directorio de la home.
+    businessType: {
+      type: DataTypes.STRING(40),
+      allowNull: true,
+    },
     cardColor: {
       type: DataTypes.STRING,
       allowNull: true,
