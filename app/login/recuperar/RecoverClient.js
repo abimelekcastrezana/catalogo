@@ -63,8 +63,8 @@ export default function RecoverClient({ token, tokenValid }) {
     <p role="alert" className="text-sm font-bold text-[var(--danger)] bg-[var(--danger-soft)] px-3 py-2 rounded-xl">{message}</p>
   );
 
-  let title = "¿Olvidaste tu contraseña?";
-  let subtitle = "Te mandamos un enlace a tu correo para elegir una nueva.";
+  let title = "Crea o recupera tu contraseña";
+  let subtitle = "Te mandamos un enlace a tu correo para elegir una. Sin contraseña también puedes entrar con un código.";
   let content;
 
   if (token && tokenValid) {

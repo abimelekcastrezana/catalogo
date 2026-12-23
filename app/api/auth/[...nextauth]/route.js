@@ -7,7 +7,8 @@ async function account() {
 
 const sessionUser = (user) => ({ id: user.id, email: user.email, vendorId: user.vendorId, role: user.role });
 
-// Un solo sistema de sesión (JWT de NextAuth) con dos formas de entrar: contraseña y enlace al correo.
+// Un solo sistema de sesión (JWT de NextAuth) con varias formas de entrar: código al correo (la
+// principal), contraseña, enlace al correo (correos viejos) y el token de un solo uso del registro.
 export const authOptions = {
   providers: [
     CredentialsProvider({
@@ -26,6 +27,30 @@ export const authOptions = {
         if (!user) {
           throw new Error('Invalid email or password');
         }
+        return sessionUser(user);
+      },
+    }),
+    // Código de 6 dígitos que llega al correo.
+    CredentialsProvider({
+      id: 'email-code',
+      name: 'Código al correo',
+      // "otp" y no "code": NextAuth reserva "code" para sus inicios de sesión externos.
+      credentials: { email: { label: 'Email', type: 'email' }, otp: { label: 'Código', type: 'text' } },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.otp) throw new Error('Escribe tu correo y el código.');
+        const { userFromLoginCode } = await account();
+        return sessionUser(await userFromLoginCode(credentials.email, credentials.otp));
+      },
+    }),
+    // Recién registrado (sin contraseña): abre la sesión una vez.
+    CredentialsProvider({
+      id: 'signup',
+      name: 'Registro',
+      credentials: { token: { label: 'Token', type: 'text' } },
+      async authorize(credentials) {
+        const { userFromSignupToken } = await account();
+        const user = await userFromSignupToken(credentials?.token);
+        if (!user) throw new Error('Tu cuenta quedó creada. Entra con un código a tu correo.');
         return sessionUser(user);
       },
     }),
