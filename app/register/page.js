@@ -13,7 +13,6 @@ import { CountrySelect, WhatsappField } from "@/app/components/CountryFields";
 import { DEFAULT_COUNTRY, buildPhone } from "@/app/lib/countries";
 import { slugify, SLUG_PATTERN } from "@/app/lib/slug";
 
-const MIN_PASSWORD = 8;
 
 // Los errores del servidor vienen como claves en inglés; aquí se dicen en español.
 const FRIENDLY = {
@@ -34,7 +33,6 @@ export default function RegisterPage() {
   const [dialCountry, setDialCountry] = useState(DEFAULT_COUNTRY);
   const [whatsappPhone, setWhatsappPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const slugInput = useRef(null);
@@ -82,10 +80,6 @@ export default function RegisterPage() {
       setEditingSlug(true);
       return;
     }
-    if (password.length < MIN_PASSWORD) {
-      setMessage(`La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`);
-      return;
-    }
     setLoading(true);
     setMessage("");
     try {
@@ -93,16 +87,17 @@ export default function RegisterPage() {
       const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, vendorName, slug: effectiveSlug, country, whatsappPhone: fullNumber }),
+        body: JSON.stringify({ email, vendorName, slug: effectiveSlug, country, whatsappPhone: fullNumber }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(FRIENDLY[data.error] || data.error || "Error de registro");
 
-      const loginResult = await signIn("credentials", { redirect: false, email, password });
+      // Sin contraseña: entra de una vez con el token del registro; en el panel confirma su correo con el código.
+      const loginResult = await signIn("signup", { redirect: false, token: data.signupToken });
       if (loginResult?.ok) {
         router.push("/dashboard");
       } else {
-        setMessage("Tu cuenta quedó creada, pero no pudimos entrar solos. Inicia sesión con tu correo.");
+        setMessage("Tu cuenta quedó creada, pero no pudimos entrar solos. Inicia sesión con un código a tu correo.");
       }
     } catch (err) {
       setMessage(err.message || "Error al registrar, inténtalo de nuevo");
@@ -142,11 +137,7 @@ export default function RegisterPage() {
             <div className="space-y-2">
               <Label htmlFor="reg-email" className="text-[var(--text)]">Correo</Label>
               <Input id="reg-email" name="email" autoComplete="email" spellCheck={false} type="email" inputMode="email" placeholder="tu@correo.com…" value={email} onChange={(e) => setEmail(e.target.value)} required />
-              <p className="text-xs text-[var(--muted)]">Te mandaremos un código para confirmarlo.</p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="reg-password" className="text-[var(--text)]">Contraseña</Label>
-              <Input id="reg-password" name="password" autoComplete="new-password" type="password" placeholder="Mínimo 8 caracteres…" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={MIN_PASSWORD} />
+              <p className="text-xs text-[var(--muted)]">Sin contraseña: te mandamos un código a tu correo para confirmarlo, y con él entras cuando quieras.</p>
             </div>
 
             {message && (

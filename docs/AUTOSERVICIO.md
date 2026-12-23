@@ -35,7 +35,7 @@ flowchart TD
     A6 --> A7[Ya puede entrar con enlace y recuperar contraseña]
   end
   subgraph B[Flujo B: autoservicio]
-    B1[/register: nombre, WhatsApp, correo, contraseña/] --> B2[createStore source=self]
+    B1[/register: nombre, WhatsApp, correo, sin contraseña/] --> B2[createStore source=self]
     B2 --> B3[Código de 6 dígitos por Resend]
     B3 --> B4[Panel: Confirma tu correo]
     B4 --> B5{¿Cómo la armas?}
@@ -65,6 +65,7 @@ sequenceDiagram
 | Escenario | Riesgo | Solución |
 |---|---|---|
 | El admin creó la tienda con `juan@x.com` y Juan intenta registrarse con ese correo | Que se "adueñe" de la tienda o se duplique | El registro responde "Ya hay una cuenta con ese correo. Inicia sesión". No hay reclamo automático por correo coincidente. |
+| Recién registrado sin contraseña | Que no pueda entrar al panel | El registro devuelve un token `signup` de un uso (5 min) y la página entra con el proveedor `signup`; el correo se confirma después con el código de siempre. Si se sale, entra con código al correo. |
 | El admin tecleó mal el correo | Un enlace de acceso a ese buzón le daría la tienda a un desconocido | Enlaces de entrar y recuperar **solo a correos verificados**. Sin verificar: solo contraseña, como hoy. |
 | Dos registros al mismo tiempo con el mismo slug o correo | Duplicado o error 500 | Índice único + conversión a 409. |
 | `Juan@x.com` y `juan@x.com` | Dos cuentas del mismo buzón | Comparación sin mayúsculas al registrar y al entrar. |
@@ -150,3 +151,16 @@ Se pueden borrar al terminar de revisar.
 - Que Tapi *vea* la foto y proponga nombre y descripción (el Qwen tiene visión) y plantillas por giro.
 - Combinar modelos (no reemplazar): cada tarea con el que mejor la haga (chat rápido, frases/visión con otro). Todo lo que habla con el modelo vive en `lib/assistant/ollama.js`.
 - El límite de peticiones vive en memoria (como el resto de la app): se reinicia al desplegar.
+
+## Entrar con código (2026-12-23)
+
+- **Registro sin contraseña:** nombre, dirección, WhatsApp y correo. La cuenta guarda una contraseña al azar
+  que nadie conoce; quien quiera una la crea con "¿La olvidaste o no tienes?" (`/login/recuperar`).
+- **Iniciar sesión:** lo principal es un código de 6 números al correo (`/api/auth/login-code`, proveedor
+  `email-code`, propósito `login_code`, vence en 15 minutos, 5 intentos). La contraseña sigue como opción y
+  el enlace al correo de antes sigue funcionando en `/login/enlace`.
+- **A quién se manda código:** correos confirmados, o tiendas de registro propio (el correo lo escribió el
+  dueño). A las cuentas que creó el admin sin confirmar no se les manda nada, igual que el enlace.
+- Escribir el código bien confirma el correo. El campo se llama `otp` porque NextAuth reserva `code`.
+- Límites: 6 códigos por IP y 3 por correo cada 10 minutos.
+

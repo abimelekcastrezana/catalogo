@@ -340,6 +340,9 @@
 
 ## Changelog reciente
 
+- **2026-12-23** — **Registro sin contraseña y entrar con código** (ver `docs/AUTOSERVICIO.md`): el registro
+  ya no pide contraseña y entra directo al panel; iniciar sesión es con código de 6 números al correo
+  (15 minutos) y la contraseña queda como opción.
 - **2026-12-23** — **Periodo de armado de Tapi:** en las primeras 2 semanas desde que se crea la tienda,
   200 mensajes por semana sin importar el plan (`TAPI_SETUP_DAYS`/`TAPI_SETUP_WEEKLY` en `app/lib/plans.js`),
   para armar la tienda completa; después 60 (Free) o 400 (Go). Tapi público: 10 preguntas al día por IP.

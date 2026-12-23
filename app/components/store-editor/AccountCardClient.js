@@ -78,7 +78,7 @@ export default function AccountCardClient({ email, verified: initialVerified, as
           <p className="text-sm text-[var(--muted)] break-all">{email}</p>
           {!verified && !codeSent && (
             <div className="space-y-2">
-              <p className="text-sm text-[var(--muted)]">Confírmalo para poder entrar con un enlace a tu correo y recuperar tu contraseña si la olvidas.</p>
+              <p className="text-sm text-[var(--muted)]">Confírmalo para poder entrar con un código a tu correo y crear o recuperar tu contraseña.</p>
               <Button variant="outline" size="sm" onClick={sendCode} disabled={busy}>Confirmar mi correo</Button>
             </div>
           )}
