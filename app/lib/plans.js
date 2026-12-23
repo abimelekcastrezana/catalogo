@@ -47,6 +47,11 @@ export const PLANS = {
 // Armado opcional de la tienda por el equipo de TiendaTap (pago único).
 export const SETUP_PRICE_MXN = 299;
 
+// Periodo de armado: en sus primeras semanas, cualquier tienda tiene mensajes de sobra con Tapi para
+// dejar su tienda completa (productos, fotos, logo, frase y giro), sin importar el plan.
+export const TAPI_SETUP_DAYS = 14;
+export const TAPI_SETUP_WEEKLY = 200;
+
 export const PLAN_KEYS = Object.keys(PLANS);
 export const DEFAULT_PLAN = 'free';
 

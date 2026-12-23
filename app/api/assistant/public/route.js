@@ -17,7 +17,7 @@ const state = globalThis.__publicTapi || (globalThis.__publicTapi = { inflight: 
 export async function POST(request) {
   const ip = clientIp(request);
   if (!allowRequest(`tapi-pub-min:${ip}`, { limit: 5, windowMs: 60_000 })
-    || !allowRequest(`tapi-pub-day:${ip}`, { limit: 15, windowMs: 86_400_000 })) {
+    || !allowRequest(`tapi-pub-day:${ip}`, { limit: 10, windowMs: 86_400_000 })) {
     return NextResponse.json({ code: 'limit' }, { status: 429 });
   }
 

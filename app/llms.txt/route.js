@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import db from '@/db/index.js';
-import { PLANS, SETUP_PRICE_MXN } from '@/app/lib/plans';
+import { PLANS, SETUP_PRICE_MXN, TAPI_SETUP_WEEKLY } from '@/app/lib/plans';
 import { SITE_URL, SITE_NAME, HIDDEN_SLUGS } from '@/app/lib/site';
 import { BUSINESS_TYPES } from '@/app/lib/business-types';
 import { locationLabel } from '@/app/lib/countries';
@@ -65,7 +65,7 @@ export async function GET() {
 - Pedidos enviados al WhatsApp del negocio con el detalle de productos.
 - Directorio de tiendas en la página principal, con filtros por giro (tipo de negocio) y estado.
 - Panel para que el negocio administre productos, categorías y la información de su tienda.
-- Tapi, asistente con inteligencia artificial incluido en todos los planes (Free: ${PLANS.free.tapiWeekly} mensajes por semana; Go: ${PLANS.go.tapiWeekly}): el negocio le escribe qué vende y a qué precio y Tapi crea los productos, pide las fotos, propone frases para la tienda y guía la configuración. Todo cambio se confirma antes de aplicarse.
+- Tapi, asistente con inteligencia artificial incluido en todos los planes (las primeras 2 semanas, ${TAPI_SETUP_WEEKLY} mensajes por semana para armar la tienda; después Free: ${PLANS.free.tapiWeekly} por semana y Go: ${PLANS.go.tapiWeekly}): el negocio le escribe qué vende y a qué precio y Tapi crea los productos, pide las fotos, propone frases para la tienda y guía la configuración. Todo cambio se confirma antes de aplicarse.
 
 ## Giros de negocio del directorio
 
