@@ -18,7 +18,7 @@ en "Tapi hace la parte difícil" y en el cierre; la plática del celular es dibu
 logo en el chat, frases, giro, confirmar antes de cambiar).
 El **chat público** (bolita con la etiqueta "Habla con Tapi", que se quita con una X y queda quitada; la bolita se arrastra a cualquier parte y recuerda dónde quedó (solo en la home), y botón "Pregúntale a Tapi" de la portada) sí es real: hoja inferior en
 celular y ventana de 390 px en escritorio, botones de preguntas comunes, y abajo siempre "Crear mi tienda
-gratis", "Que me la armen" y "Plan Go". Su meta es que se registre; adentro le ayuda su propio Tapi.
+gratis", "Que me la armen" y "Plan Go". Su meta es que se registre, y puede hacerlo ahí mismo: tarjeta de datos y luego la del código (no pasan por la IA); adentro le ayuda su propio Tapi.
 
 **Logo:** Tapi en naranja plano (`public/tapi.svg`) + «tiendatap» en minúsculas, peso 900, color
 `--tapi`. `--tapi` es solo para el logo. El favicon, los iconos (`app/favicon.ico`,
