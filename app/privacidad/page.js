@@ -16,7 +16,8 @@ const SECTIONS = [
   ['Datos que tratamos', [
     ['Vendedores: correo, contraseña (guardada como hash), nombre de la tienda, WhatsApp, país, estado, ciudad, logo y catálogo.',
       'Clientes que hacen un pedido: nombre, teléfono, dirección, referencias, notas y productos pedidos.',
-      'Visitantes: al dar «me gusta» a una tienda, un identificador del navegador y la dirección IP.'],
+      'Visitantes: al dar «me gusta» a una tienda, un identificador del navegador y la dirección IP.',
+      'Visitantes que platican con Tapi en la página principal: el texto que escriben se usa solo para contestarles y no se guarda; la dirección IP se usa por un día para limitar la cantidad de mensajes.'],
   ]],
   ['Para qué los usamos', [
     'Crear y mostrar tiendas, recibir y administrar pedidos, permitir que el vendedor contacte a su cliente, proteger las cuentas y evitar abusos.',
@@ -29,6 +30,7 @@ const SECTIONS = [
   ['Agentes de inteligencia artificial', [
     'El vendedor puede conectar un asistente de IA (por ejemplo Claude, Cursor o Muse) con una llave de acceso. El asistente puede consultar y administrar la tienda, incluidos los pedidos con nombre, teléfono y dirección de los clientes. El administrador de TiendaTap también puede usar un asistente sobre las tiendas.',
     'Esos datos llegan al proveedor del asistente, que puede estar fuera de México y los trata según sus propias políticas. El vendedor puede revocar la llave en cualquier momento. TiendaTap registra los cambios que hacen los asistentes, y ellos no pueden eliminar información.',
+    'Tapi, el asistente de TiendaTap, funciona con un modelo de inteligencia artificial en servidores propios de TiendaTap: lo que se le escribe no se envía a otros proveedores.',
   ]],
   ['Cuánto tiempo se guardan', [
     ['Pedidos de una tienda: de forma indefinida, mientras la tienda exista o hasta que se pida su eliminación.',
@@ -51,7 +53,7 @@ export default function PrivacyPage() {
       <article className="mx-auto grid w-full max-w-2xl gap-6 pb-12 text-[var(--text)]">
         <header className="grid gap-1">
           <h1 className="m-0 text-3xl font-bold">Aviso de privacidad</h1>
-          <p className="m-0 text-sm text-[var(--muted)]">Última actualización: 8 de diciembre de 2026</p>
+          <p className="m-0 text-sm text-[var(--muted)]">Última actualización: 23 de diciembre de 2026</p>
         </header>
         {SECTIONS.map(([title, blocks]) => (
           <section key={title} className="grid gap-2">

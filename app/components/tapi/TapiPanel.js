@@ -8,6 +8,7 @@ import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import TapiAvatar from "./TapiAvatar";
 import { TAPI_OUTFITS, TAPI_COLORS, TAPI_NAME_MAX } from "@/app/lib/tapi";
+import { PLANS } from "@/app/lib/plans";
 import { emit, NEW_PRODUCT_EVENT, OPEN_QR_EVENT } from "@/app/lib/editor-events";
 import { prepareImageFile } from "@/app/lib/imageClient";
 import { thumbPath, uploadUrl } from "@/app/lib/images";
@@ -55,7 +56,7 @@ function toServer(messages) {
       return m.state === "done" ? [{ role: "assistant", content: `El usuario creó el producto «${m.product.name}» a $${m.product.price}.` }] : [];
     }
     if (m.kind === "slogans") return m.state === "done" ? [] : [{ role: "assistant", content: "Le mostré 3 frases para elegir (aún no elige)." }];
-    if (m.kind === "error" || m.kind === "status" || m.kind === "picker") return [];
+    if (m.kind === "error" || m.kind === "status" || m.kind === "picker" || m.kind === "quota") return [];
     return m.content?.trim() ? [{ role: m.role, content: m.content }] : [];
   }).slice(-24);
 }
@@ -133,7 +134,7 @@ export default function TapiPanel({ open, vendorId, storeName, hasLogo, hasSloga
 
   // Guardar historial: copia local al momento y en el servidor cuando Tapi termina de hablar.
   useEffect(() => {
-    const keep = messages.filter((m) => m.kind !== "status").slice(-MAX_HISTORY);
+    const keep = messages.filter((m) => m.kind !== "status" && m.kind !== "quota").slice(-MAX_HISTORY);
     try { localStorage.setItem(storageKey(vendorId), JSON.stringify(keep)); } catch { /* lleno o privado */ }
     if (!synced || busy) return;
     const t = setTimeout(() => {
@@ -224,6 +225,10 @@ export default function TapiPanel({ open, vendorId, storeName, hasLogo, hasSloga
       });
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
+        if (data.code === "quota") {
+          setMessages((prev) => [...prev, { id: uid(), role: "assistant", kind: "quota", state: "out", limit: data.limit, plan: data.plan, resetsOn: data.resetsOn }]);
+          return;
+        }
         throw new Error(data.error || "No pude responder");
       }
       const reader = res.body.getReader();
@@ -265,6 +270,9 @@ export default function TapiPanel({ open, vendorId, storeName, hasLogo, hasSloga
             setMessages((prev) => [...prev, { id: uid(), role: "assistant", kind: "proposal", token: event.token, lines: event.lines, state: "pending" }]);
           } else if (event.type === "error") {
             setMessages((prev) => [...prev, { id: uid(), role: "assistant", kind: "error", content: event.message }]);
+          } else if (event.type === "quota") {
+            // Quedan pocos mensajes en la semana: un aviso (sin repetirlo en cada mensaje).
+            setMessages((prev) => [...prev.filter((m) => !(m.kind === "quota" && m.state === "low")), { id: uid(), role: "assistant", kind: "quota", state: "low", remaining: event.remaining, resetsOn: event.resetsOn }]);
           }
         }
       }
@@ -504,6 +512,7 @@ export default function TapiPanel({ open, vendorId, storeName, hasLogo, hasSloga
               if (m.kind === "product-form") return <ProductFormCard key={m.id} msg={m} onCreated={(p) => productCreated(m, p)} />;
               if (m.kind === "slogans") return <SloganCard key={m.id} msg={m} onPick={pickSlogan} saving={sloganSaving} />;
               if (m.kind === "picker") return m.state === "pending" ? <PhotoPicker key={m.id} onPick={(t) => pickFrom(m, t)} onClose={() => closePicker(m)} /> : null;
+              if (m.kind === "quota") return <QuotaNotice key={m.id} msg={m} />;
               // Las opciones de frase del último mensaje de Tapi se tocan en vez de escribir "la 2".
               const options = m.role === "assistant" && i === visible.length - 1 && !busy ? sloganOptions(m.content || "", [...messages].reverse().find((x) => x.role === "user")?.content || "") : [];
               return (
@@ -1005,5 +1014,38 @@ function LookEditor({ look, onCancel, onSave }) {
         <Button type="submit" disabled={saving}>{saving ? "Guardando…" : "Guardar"}</Button>
       </div>
     </form>
+  );
+}
+
+// "lunes 29 de diciembre" a partir de YYYY-MM-DD.
+function resetDay(ymd) {
+  if (!ymd) return "el lunes";
+  const d = new Date(`${ymd}T12:00:00Z`);
+  return `el ${d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}`;
+}
+
+// Límite semanal de mensajes con Tapi: aviso cuando quedan pocos y tarjeta cuando se acaban.
+function QuotaNotice({ msg }) {
+  if (msg.state === "low") {
+    return (
+      <p className="m-0 rounded-xl bg-[var(--surface-strong)] px-3 py-2 text-xs font-bold text-[var(--muted)]">
+        {msg.remaining === 0 ? "Este fue tu último mensaje con Tapi de esta semana." : `Te ${msg.remaining === 1 ? "queda 1 mensaje" : `quedan ${msg.remaining} mensajes`} con Tapi esta semana.`} Se renuevan {resetDay(msg.resetsOn)}.
+      </p>
+    );
+  }
+  const free = msg.plan === "free";
+  return (
+    <div className="space-y-2.5 rounded-2xl border-2 border-[var(--accent)] bg-[var(--accent-soft)] p-3.5">
+      <p className="m-0 text-sm font-extrabold text-[var(--text)]">Ya usaste tus {msg.limit} mensajes con Tapi de esta semana</p>
+      <p className="m-0 text-sm text-[var(--text)]">
+        Se renuevan {resetDay(msg.resetsOn)}. Mientras, puedes seguir editando tu tienda desde el panel como siempre.
+        {free ? ` Con el Plan ${PLANS.go.label} tienes hasta ${PLANS.go.tapiWeekly} mensajes a la semana, además de productos sin límite.` : ""}
+      </p>
+      {free && (
+        <Button asChild size="sm">
+          <a href="/planes" target="_blank" rel="noopener noreferrer">Ver el Plan Go</a>
+        </Button>
+      )}
+    </div>
   );
 }

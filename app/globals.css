@@ -415,6 +415,23 @@ img { max-width: 100%; display: block; }
 @keyframes tapi-panel-in { from { translate: 24px 0; opacity: 0; } }
 .tapi-panel-in { animation: tapi-panel-in 220ms var(--ease-out); }
 
+/* ── Home: plática de ejemplo con Tapi ───────────────────────
+   Se arma una sola vez al cargar: cada mensaje entra en su momento (--at). El espacio ya está
+   reservado (solo cambia la opacidad), así que no brinca nada. "Escribiendo…" aparece y se cierra. */
+@keyframes demo-in { from { opacity: 0; translate: 0 8px; scale: 0.98; } }
+.demo-in { animation: demo-in 280ms var(--ease-out) both; animation-delay: var(--at, 0ms); }
+@keyframes demo-typing {
+  0% { opacity: 0; max-height: 0; }
+  12%, 85% { opacity: 1; max-height: 3rem; }
+  100% { opacity: 0; max-height: 0; }
+}
+.demo-typing { overflow: hidden; animation: demo-typing var(--for, 1200ms) ease-out both; animation-delay: var(--at, 0ms); }
+@media (prefers-reduced-motion: reduce) {
+  /* El retraso no lo quita la regla general: sin esto los mensajes tardarían en verse. */
+  .demo-in { animation: none; }
+  .demo-typing { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

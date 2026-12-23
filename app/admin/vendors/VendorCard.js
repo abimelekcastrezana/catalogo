@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ChevronRight, Trash2 } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import { formatPlanExpiry } from '@/app/lib/plans';
+import { getBusinessType } from '@/app/lib/business-types';
 import PlanMenu from './PlanMenu';
 
 export default function VendorCard({ vendor }) {
@@ -126,9 +127,10 @@ export default function VendorCard({ vendor }) {
             {vendor.Users?.[0]?.emailVerifiedAt && <span className="ml-1.5 font-bold text-[var(--success)]">(confirmado)</span>}
           </p>
           {vendor.creationSource === 'self' && <p className="m-0">Se registró sola{vendor.onboardingStatus === 'completed' ? ' · terminó sus primeros pasos' : ''}</p>}
-          {(vendor.tag1 || vendor.tag2) && (
-            <p className="m-0">Tags: {[vendor.tag1, vendor.tag2].filter(Boolean).join(', ')}</p>
-          )}
+          <p className="m-0">
+            Giro: {getBusinessType(vendor.businessType)?.label || <span className="font-bold text-[var(--danger)]">sin elegir</span>}
+            {(vendor.tag1 || vendor.tag2) && ` · Búsqueda: ${[vendor.tag1, vendor.tag2].filter(Boolean).join(', ')}`}
+          </p>
         </div>
       </div>
 

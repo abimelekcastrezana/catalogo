@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as F from '@/app/lib/form-styles';
 import RegionSelect from '@/app/components/RegionSelect';
+import BusinessTypeSelect from '@/app/components/BusinessTypeSelect';
 import ImageFileInput from '@/app/components/ImageFileInput';
 import { CountrySelect, WhatsappField } from '@/app/components/CountryFields';
 import { DEFAULT_COUNTRY, buildPhone, splitPhone } from '@/app/lib/countries';
@@ -26,6 +27,7 @@ export default function EditVendorForm({ vendor, role = 'admin' }) {
   const [slogan, setSlogan] = useState(vendor.slogan || '');
   const [tag1, setTag1] = useState(vendor.tag1 || '');
   const [tag2, setTag2] = useState(vendor.tag2 || '');
+  const [businessType, setBusinessType] = useState(vendor.businessType || '');
   const [state, setState] = useState(vendor.state || '');
   const [city, setCity] = useState(vendor.city || '');
   const [email, setEmail] = useState(vendor.userEmail || vendor.Users?.[0]?.email || '');
@@ -58,8 +60,8 @@ export default function EditVendorForm({ vendor, role = 'admin' }) {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(isAdmin
-        ? { name, slug, whatsappPhone, country, slogan, tag1, tag2, isActive, email, newPassword, state, city }
-        : { name, slug, whatsappPhone, country, slogan, state, city }),
+        ? { name, slug, whatsappPhone, country, slogan, businessType, tag1, tag2, isActive, email, newPassword, state, city }
+        : { name, slug, whatsappPhone, country, slogan, businessType, state, city }),
     });
     const data = await res.json();
     if (!res.ok) { setMessage(data.error || 'Error actualizando la tienda'); setIsSubmitting(false); return; }
@@ -104,6 +106,7 @@ export default function EditVendorForm({ vendor, role = 'admin' }) {
         <label className={F.label}>Slogan</label>
         <input className={F.input} value={slogan} onChange={(e) => setSlogan(e.target.value)} placeholder="Slogan de la tienda" />
       </div>
+      <BusinessTypeSelect value={businessType} onChange={setBusinessType} />
 
       {/* País, región y WhatsApp */}
       <CountrySelect value={country} onChange={handleCountryChange} />
@@ -117,15 +120,15 @@ export default function EditVendorForm({ vendor, role = 'admin' }) {
       <WhatsappField dialCountry={dialCountry} onDialCountryChange={setDialCountry} number={whatsappNumber} onNumberChange={setWhatsappNumber} />
 
       {isAdmin && (<>
-      {/* Tags */}
+      {/* Palabras extra para el buscador de la home (los filtros usan el giro) */}
       <div className="grid grid-cols-2 gap-3">
         <div className={F.field}>
-          <label className={F.label}>Tag 1</label>
-          <input className={F.input} value={tag1} onChange={(e) => setTag1(e.target.value)} placeholder="Ej. belleza" />
+          <label className={F.label}>Palabra de búsqueda 1</label>
+          <input className={F.input} value={tag1} onChange={(e) => setTag1(e.target.value)} placeholder="Ej. uñas" />
         </div>
         <div className={F.field}>
-          <label className={F.label}>Tag 2</label>
-          <input className={F.input} value={tag2} onChange={(e) => setTag2(e.target.value)} placeholder="Ej. uñas" />
+          <label className={F.label}>Palabra de búsqueda 2</label>
+          <input className={F.input} value={tag2} onChange={(e) => setTag2(e.target.value)} placeholder="Ej. pestañas" />
         </div>
       </div>
 

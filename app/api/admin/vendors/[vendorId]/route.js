@@ -5,6 +5,7 @@ import bcrypt from 'bcrypt';
 import { Op } from 'sequelize';
 import db from '@/db/index.js';
 import { revokeVendorApiKeys } from '@/lib/services/apiKeyService';
+import { isBusinessType } from '@/app/lib/business-types';
 import { isCountryCode } from '@/app/lib/countries';
 import fs from 'fs';
 import path from 'path';
@@ -19,7 +20,7 @@ export async function PUT(request, { params }) {
 
   const resolvedParams = await params;
   const body = await request.json();
-  const { name, slug, whatsappPhone, slogan, tag1, tag2, isActive, isOnline, email, newPassword, state, city, plan, planExpiresAt, country } = body;
+  const { name, slug, whatsappPhone, slogan, tag1, tag2, businessType, isActive, isOnline, email, newPassword, state, city, plan, planExpiresAt, country } = body;
   const vendorId = resolvedParams.vendorId;
   const slugRegex = /^[A-Za-z0-9-]+$/;
 
@@ -28,6 +29,9 @@ export async function PUT(request, { params }) {
   }
   if (country !== undefined && !isCountryCode(country)) {
     return NextResponse.json({ error: 'País inválido' }, { status: 400 });
+  }
+  if (businessType !== undefined && businessType !== null && businessType !== '' && !isBusinessType(businessType)) {
+    return NextResponse.json({ error: 'Giro inválido' }, { status: 400 });
   }
   if (plan !== undefined && !PLAN_KEYS.includes(plan)) {
     return NextResponse.json({ error: 'Plan inválido' }, { status: 400 });
@@ -66,8 +70,10 @@ export async function PUT(request, { params }) {
     vendor.slug = slug;
     vendor.whatsappPhone = whatsappPhone;
     vendor.slogan = slogan;
-    vendor.tag1 = tag1;
-    vendor.tag2 = tag2;
+    // Los cambios rápidos de la lista no mandan tags ni giro: no se deben borrar.
+    if (tag1 !== undefined) vendor.tag1 = tag1;
+    if (tag2 !== undefined) vendor.tag2 = tag2;
+    if (businessType !== undefined) vendor.businessType = businessType || null;
     vendor.isActive = Boolean(isActive);
     vendor.isOnline = typeof isOnline === 'boolean' ? isOnline : vendor.isOnline;
     if (country) vendor.country = country;

@@ -12,6 +12,14 @@ WebP (`public/tapi/`), sin three.js en la página. Cuadro fijo (~7 KB): quieto e
 abrirla. Colores (naranja, morado, rosa, turquesa) y ropita en `app/lib/tapi.js`; se regeneran con el
 kit `~/Documents/videos/tapi-web` (`node render.mjs`). Son de ilustración, no de interfaz.
 
+**Tapi en la home** (2026-12-23): el mismo `TapiAvatar` (cuadro fijo que respira) en la portada,
+en "Tapi hace la parte difícil" y en el cierre; la plática del celular es dibujo de interfaz
+(`aria-hidden`), no un chat real, y con "reducir movimiento" se ve completa. Lo que se diga de Tapi tiene que existir hoy (crear productos al escribirlos, fotos y
+logo en el chat, frases, giro, confirmar antes de cambiar).
+El **chat público** (bolita con la etiqueta "Habla con Tapi", que se quita con una X y queda quitada; la bolita se arrastra a cualquier parte y recuerda dónde quedó (solo en la home), y botón "Pregúntale a Tapi" de la portada) sí es real: hoja inferior en
+celular y ventana de 390 px en escritorio, botones de preguntas comunes, y abajo siempre "Crear mi tienda
+gratis", "Que me la armen" y "Plan Go". Su meta es que se registre; adentro le ayuda su propio Tapi.
+
 **Logo:** Tapi en naranja plano (`public/tapi.svg`) + «tiendatap» en minúsculas, peso 900, color
 `--tapi`. `--tapi` es solo para el logo. El favicon, los iconos (`app/favicon.ico`,
 `app/icon.png`, `app/apple-icon.png`) y la imagen para compartir (`public/tiendatap-logo.png`) usan la
@@ -76,8 +84,18 @@ Contraste mínimo AA: 4.5:1 texto normal, 3:1 grande/iconos. Medir antes de aña
 
 ## Patrones de página
 
-- **Home (`/`)**: encabezado + buscador, chips (estado + 10 etiquetas más usadas), cuadrícula de
-  tarjetas, "Cargar más" (`?page=`, 12 por página, en línea primero), franja para vendedores.
+- **Home (`/`)**: le habla a quien tiene un negocio (los compradores llegan directo a cada tienda) y
+  lo más vistoso es Tapi. Orden: portada (`h1` "armada con IA", CTA "Crear mi tienda gratis" y un
+  celular con una plática con Tapi que se arma sola al cargar: `TapiDemo`, clases `.demo-in` /
+  `.demo-typing`), la oportunidad (vender por mensajes vs. con TiendaTap), "Tapi hace la parte
+  difícil" (4 tarjetas), "a ti te llega el pedido listo" (tienda real `StorePreview` → mensaje de
+  WhatsApp con el formato real del carrito), 3 pasos, directorio `#tiendas` (8 por página),
+  planes, preguntas frecuentes y cierre con Tapi. Lo fijo es de servidor (`app/components/home/`);
+  solo el directorio es cliente. Cambiar un filtro vuelve a `#tiendas`.
+- **Tarjeta de tienda**: portada = primera foto de sus productos (miniatura), con el logo en círculo
+  junto al nombre; sin fotos, el logo completo (`object-contain`). Debajo: giro, nº de productos y
+  lugar. Solo se marca "Ausente por ahora"; estar en línea es lo normal. Orden: en línea, con fotos,
+  más recientes.
 - **Tienda (`/[slug]`)**: cabecera tipo perfil, tabs, buscador con autocompletado, chips de
   categoría, cuadrícula de productos, detalle en hoja/modal, carrito en hoja lateral.
 - **Dashboard/Admin**: `Card` + `Button`, listas con `.icon-btn`, formularios en `Sheet`.

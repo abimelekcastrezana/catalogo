@@ -13,6 +13,8 @@ export const PLANS = {
     maxDescriptionLength: 100,
     // Tablero de pedidos en el panel del vendedor.
     orders: false,
+    // Mensajes con Tapi por semana (lunes a domingo, hora de México).
+    tapiWeekly: 60,
   },
   go: {
     key: 'go',
@@ -24,6 +26,7 @@ export const PLANS = {
     fullProductFeatures: true,
     maxDescriptionLength: null,
     orders: true,
+    tapiWeekly: 400,
   },
   // Ya no se vende: solo lo conservan las tiendas que existían antes de los planes (hasta 2027-10-12).
   max: {
@@ -36,6 +39,7 @@ export const PLANS = {
     fullProductFeatures: true,
     maxDescriptionLength: null,
     orders: true,
+    tapiWeekly: 400,
     legacy: true,
   },
 };

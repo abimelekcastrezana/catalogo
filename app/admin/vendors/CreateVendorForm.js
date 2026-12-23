@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import BusinessTypeSelect from '@/app/components/BusinessTypeSelect';
 import * as F from '@/app/lib/form-styles';
 import { DEFAULT_PLAN } from '@/app/lib/plans';
 import PlanSelect from './PlanSelect';
@@ -22,6 +23,7 @@ export default function CreateVendorForm() {
   const [password, setPassword] = useState('');
   const [tag1, setTag1] = useState('');
   const [tag2, setTag2] = useState('');
+  const [businessType, setBusinessType] = useState('');
   const [plan, setPlan] = useState(DEFAULT_PLAN);
   const [planExpiresAt, setPlanExpiresAt] = useState('');
   const [message, setMessage] = useState('');
@@ -36,7 +38,7 @@ export default function CreateVendorForm() {
     const res = await fetch('/api/admin/vendors', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, slug, whatsappPhone: buildPhone(dialCountry, whatsappNumber), country, slogan, tag1, tag2, email, password, plan, planExpiresAt }),
+      body: JSON.stringify({ name, slug, whatsappPhone: buildPhone(dialCountry, whatsappNumber), country, slogan, businessType, tag1, tag2, email, password, plan, planExpiresAt }),
     });
     const data = await res.json();
     if (!res.ok) { setMessage(data.error || 'Error al crear la tienda'); setIsSubmitting(false); return; }
@@ -51,7 +53,7 @@ export default function CreateVendorForm() {
 
     setMessage('Tienda y usuario creados correctamente');
     setName(''); setSlug(''); setCountry(DEFAULT_COUNTRY); setDialCountry(DEFAULT_COUNTRY); setWhatsappNumber('');
-    setLogoFile(null); setSlogan(''); setEmail(''); setPassword(''); setTag1(''); setTag2('');
+    setLogoFile(null); setSlogan(''); setEmail(''); setPassword(''); setTag1(''); setTag2(''); setBusinessType('');
     setIsSubmitting(false);
     router.refresh();
   };
@@ -74,14 +76,15 @@ export default function CreateVendorForm() {
       <CountrySelect value={country} onChange={(code) => { setCountry(code); setDialCountry(code); }} />
       <WhatsappField dialCountry={dialCountry} onDialCountryChange={setDialCountry} number={whatsappNumber} onNumberChange={setWhatsappNumber} />
 
+      <BusinessTypeSelect value={businessType} onChange={setBusinessType} />
       <div className="grid grid-cols-2 gap-3">
         <div className={F.field}>
-          <label className={F.label}>Tag 1</label>
-          <input className={F.input} value={tag1} onChange={(e) => setTag1(e.target.value)} placeholder="Ej. belleza" />
+          <label className={F.label}>Palabra de búsqueda 1</label>
+          <input className={F.input} value={tag1} onChange={(e) => setTag1(e.target.value)} placeholder="Ej. uñas" />
         </div>
         <div className={F.field}>
-          <label className={F.label}>Tag 2</label>
-          <input className={F.input} value={tag2} onChange={(e) => setTag2(e.target.value)} placeholder="Ej. uñas" />
+          <label className={F.label}>Palabra de búsqueda 2</label>
+          <input className={F.input} value={tag2} onChange={(e) => setTag2(e.target.value)} placeholder="Ej. pestañas" />
         </div>
       </div>
 

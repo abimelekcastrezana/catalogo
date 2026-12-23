@@ -1,4 +1,5 @@
 import { unstable_noStore } from 'next/cache';
+import { getBusinessType } from '@/app/lib/business-types';
 import { Op } from 'sequelize';
 import db from '@/db/index.js';
 import Link from 'next/link';
@@ -30,7 +31,11 @@ export async function generateMetadata({ params }) {
 
   const slogan = (vendor.slogan || '').trim();
   const sloganLead = slogan ? `${slogan}${/[.!?…]$/.test(slogan) ? '' : '.'} ` : '';
-  const description = `${sloganLead}Mira el catálogo de ${vendor.name} y haz tu pedido por WhatsApp.`;
+  // "(Comida en Pachuca, Hidalgo)": giro y lugar ayudan a aparecer en búsquedas locales.
+  const type = getBusinessType(vendor.businessType);
+  const place = locationLabel(vendor);
+  const context = [type && type.key !== 'otro' ? type.label : null, place].filter(Boolean).join(' en ');
+  const description = `${sloganLead}Mira el catálogo de ${vendor.name}${context ? ` (${context})` : ''} y haz tu pedido por WhatsApp.`;
   const logo = vendorLogoAbsolute(vendor);
 
   return {
@@ -142,7 +147,8 @@ export default async function VendorPublicPage({ params, searchParams }) {
       <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 space-y-6">
         <JsonLd data={{
           '@context': 'https://schema.org',
-          '@type': 'Store',
+          // Tipo según el giro (Restaurant/Florist/…); sin giro, Store.
+          '@type': getBusinessType(vendor.businessType)?.schemaType || 'Store',
           name: vendor.name,
           url: `${SITE_URL}/${slug}`,
           image: vendorLogoAbsolute(vendor),
