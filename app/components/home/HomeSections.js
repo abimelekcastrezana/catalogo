@@ -203,7 +203,7 @@ export function PlansStrip() {
   const cards = [
     {
       name: `Plan ${free.label}`, price: '$0', unit: 'para siempre', summary: 'Para empezar a vender hoy.',
-      features: [`Hasta ${free.maxProducts} productos con foto`, `Tapi con IA: ${free.tapiWeekly} mensajes por semana`, 'Tu enlace, QR y pedidos a tu WhatsApp'],
+      features: [`Hasta ${free.maxProducts} productos con foto`, `Tapi con IA para armar tu tienda; luego ${free.tapiWeekly} mensajes por semana`, 'Tu enlace, QR y pedidos a tu WhatsApp'],
     },
     {
       name: `Plan ${go.label}`, price: `$${go.priceMxn}`, unit: 'al mes', summary: 'Todo tu catálogo y tus pedidos en orden.', highlight: true,

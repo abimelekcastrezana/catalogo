@@ -340,6 +340,9 @@
 
 ## Changelog reciente
 
+- **2026-12-23** — **Periodo de armado de Tapi:** en las primeras 2 semanas desde que se crea la tienda,
+  200 mensajes por semana sin importar el plan (`TAPI_SETUP_DAYS`/`TAPI_SETUP_WEEKLY` en `app/lib/plans.js`),
+  para armar la tienda completa; después 60 (Free) o 400 (Go). Tapi público: 10 preguntas al día por IP.
 - **2026-12-23** — Las tiendas con "demo" en el nombre (muestras para prospectos) no salen en el directorio
   de la home ni cuentan en sus filtros; siguen abiertas con su enlace.
 - **2026-12-23** — **Límite semanal de Tapi en el panel** (`lib/assistant/usage.js`, tabla `assistant_usage`,

@@ -1,4 +1,4 @@
-import { PLANS, SETUP_PRICE_MXN } from '@/app/lib/plans';
+import { PLANS, SETUP_PRICE_MXN, TAPI_SETUP_WEEKLY } from '@/app/lib/plans';
 
 // Preguntas frecuentes de la home: se muestran en la página y van como FAQPage en los datos
 // estructurados (buscadores y asistentes de IA). Solo lo que existe hoy: no prometer
@@ -24,7 +24,7 @@ export const HOME_FAQ = [
   },
   {
     q: '¿Qué es Tapi?',
-    a: `Tapi es el asistente con inteligencia artificial de TiendaTap. Le escribes qué vendes y a qué precio (“vendo tacos de pastor a 20”) y crea tus productos; también te pide las fotos para subirlas ahí mismo, te propone frases para tu tienda y te guía con lo que falta. No cambia nada sin que lo confirmes. Viene incluido en todos los planes: en el gratis tienes ${free.tapiWeekly} mensajes por semana y en el Plan ${go.label}, ${go.tapiWeekly}.`,
+    a: `Tapi es el asistente con inteligencia artificial de TiendaTap. Le escribes qué vendes y a qué precio (“vendo tacos de pastor a 20”) y crea tus productos; también te pide las fotos para subirlas ahí mismo, te propone frases para tu tienda y te guía con lo que falta. No cambia nada sin que lo confirmes. Viene incluido en todos los planes: en tus primeras 2 semanas tienes ${TAPI_SETUP_WEEKLY} mensajes por semana para armar tu tienda completa; después, ${free.tapiWeekly} por semana en el gratis y ${go.tapiWeekly} en el Plan ${go.label}.`,
   },
   {
     q: '¿Dónde comparto mi tienda?',

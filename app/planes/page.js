@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Check, Minus, MessageCircle } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
-import { PLANS, SETUP_PRICE_MXN } from '@/app/lib/plans';
+import { PLANS, SETUP_PRICE_MXN, TAPI_SETUP_WEEKLY } from '@/app/lib/plans';
 import JsonLd from '@/app/components/JsonLd';
 import { SITE_URL, SITE_NAME } from '@/app/lib/site';
 
@@ -26,7 +26,7 @@ const PLAN_CARDS = [
       { text: `Hasta ${free.maxProducts} productos`, included: true },
       { text: `2 fotos, nombre, descripción corta (${free.maxDescriptionLength} caracteres) y precio`, included: true },
       { text: 'Tu enlace, código QR y pedidos directo a tu WhatsApp', included: true },
-      { text: `Tapi, tu asistente con IA: ${free.tapiWeekly} mensajes por semana`, included: true },
+      { text: `Tapi, tu asistente con IA: ${free.tapiWeekly} mensajes por semana (${TAPI_SETUP_WEEKLY} en tus primeras 2 semanas, para armar tu tienda)`, included: true },
       { text: 'Categorías, variantes, mayoreo y etiquetas', included: false },
       { text: 'Tablero de pedidos', included: false },
     ],
