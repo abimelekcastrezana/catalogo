@@ -44,8 +44,14 @@ export const PLANS = {
   },
 };
 
-// Armado opcional de la tienda por el equipo de TiendaTap (pago único).
-export const SETUP_PRICE_MXN = 299;
+// Video de tu tienda (pago único, se pide por WhatsApp): la tienda la arma el vendedor con Tapi y
+// nosotros le hacemos un video vertical para redes con sus productos, fotos y precios reales.
+// Incluye meses de Go de regalo. Por ahora el video se hace a mano; a futuro, automático.
+export const VIDEO_PACK = { priceMxn: 299, videos: 1, goMonths: 1 };
+const videoWord = VIDEO_PACK.videos === 1 ? '1 video' : `${VIDEO_PACK.videos} videos`;
+const goGift = VIDEO_PACK.goMonths === 1 ? '1 mes' : `${VIDEO_PACK.goMonths} meses`;
+// "1 video vertical de tu tienda para tus redes y 1 mes de Plan Go de regalo"
+export const VIDEO_PACK_SUMMARY = `${videoWord} vertical de tu tienda para tus redes y ${goGift} de Plan Go de regalo`;
 
 // Periodo de armado: en sus primeras semanas, cualquier tienda tiene mensajes de sobra con Tapi para
 // dejar su tienda completa (productos, fotos, logo, frase y giro), sin importar el plan.

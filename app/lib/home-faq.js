@@ -1,4 +1,4 @@
-import { PLANS, SETUP_PRICE_MXN, TAPI_SETUP_WEEKLY } from '@/app/lib/plans';
+import { PLANS, VIDEO_PACK, VIDEO_PACK_SUMMARY, TAPI_SETUP_WEEKLY } from '@/app/lib/plans';
 
 // Preguntas frecuentes de la home: se muestran en la página y van como FAQPage en los datos
 // estructurados (buscadores y asistentes de IA). Solo lo que existe hoy: no prometer
@@ -8,7 +8,7 @@ const { free, go } = PLANS;
 export const HOME_FAQ = [
   {
     q: '¿Cuánto cuesta crear mi tienda en TiendaTap?',
-    a: `Crear tu tienda es gratis. El plan ${free.label} incluye hasta ${free.maxProducts} productos con fotos y precio. El plan ${go.label} cuesta $${go.priceMxn} MXN al mes y trae productos sin límite, categorías, variantes, precio de mayoreo, descuentos y el tablero para administrar tus pedidos. Si prefieres que la armemos por ti, el armado cuesta $${SETUP_PRICE_MXN} MXN una sola vez.`,
+    a: `Crear tu tienda es gratis. El plan ${free.label} incluye hasta ${free.maxProducts} productos con fotos y precio. El plan ${go.label} cuesta $${go.priceMxn} MXN al mes y trae productos sin límite, categorías, variantes, precio de mayoreo, descuentos y el tablero para administrar tus pedidos. Y si quieres darte a conocer, por $${VIDEO_PACK.priceMxn} MXN en un solo pago te hacemos ${VIDEO_PACK_SUMMARY}.`,
   },
   {
     q: '¿Cómo me llegan los pedidos?',

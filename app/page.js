@@ -9,7 +9,7 @@ import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_LOGO, HIDDEN_SLUGS } from '
 import { isCountryCode, countryName } from '@/app/lib/countries';
 import { MX_STATES } from '@/app/lib/mx-regions';
 import { BUSINESS_TYPES, getBusinessType } from '@/app/lib/business-types';
-import { PLANS, SETUP_PRICE_MXN } from '@/app/lib/plans';
+import { PLANS, VIDEO_PACK, VIDEO_PACK_SUMMARY } from '@/app/lib/plans';
 import { HOME_FAQ } from '@/app/lib/home-faq';
 import { HAS_PHOTO_SQL, directoryExtras, featuredStore } from '@/lib/services/directoryService';
 
@@ -65,7 +65,7 @@ function structuredData({ vendors }) {
       offers: [
         { '@type': 'Offer', name: `Plan ${free.label}`, price: '0', priceCurrency: 'MXN', description: `Hasta ${free.maxProducts} productos` },
         { '@type': 'Offer', name: `Plan ${go.label}`, price: String(go.priceMxn), priceCurrency: 'MXN', description: 'Productos sin límite, categorías, variantes y tablero de pedidos. Pago mensual.' },
-        { '@type': 'Offer', name: 'Armado de la tienda', price: String(SETUP_PRICE_MXN), priceCurrency: 'MXN', description: 'Opcional, pago único: el equipo de TiendaTap arma la tienda.' },
+        { '@type': 'Offer', name: 'Video de tu tienda', price: String(VIDEO_PACK.priceMxn), priceCurrency: 'MXN', description: `Opcional, pago único: ${VIDEO_PACK_SUMMARY}.` },
       ],
     },
     {

@@ -1,4 +1,4 @@
-import { PLANS, SETUP_PRICE_MXN } from '@/app/lib/plans';
+import { PLANS, VIDEO_PACK, VIDEO_PACK_SUMMARY } from '@/app/lib/plans';
 import { HOME_FAQ } from '@/app/lib/home-faq';
 
 // Tapi público (chat de la home): lo que NO depende del modelo. Puro (servidor y cliente).
@@ -23,10 +23,10 @@ export const QUICK_QUESTIONS = [
     words: ['cuanto', 'cuesta', 'precio', 'costo', 'cobran', 'gratis', 'pagar', 'pago', 'plan', 'planes', 'mensualidad'],
   },
   {
-    key: 'armado',
-    label: '¿Me la pueden armar?',
-    answer: `Sí. Por $${SETUP_PRICE_MXN} MXN, una sola vez, el equipo de TiendaTap sube tus productos y fotos y te deja la tienda lista para compartir. Escríbenos por WhatsApp y empezamos.`,
-    words: ['armar', 'arman', 'armen', 'armado', 'hacer', 'hagan', 'hacen', 'ustedes', 'por mi', SETUP_PRICE_MXN.toString()],
+    key: 'video',
+    label: '¿Me hacen un video?',
+    answer: `Sí. Tú armas tu tienda gratis con Tapi y, por $${VIDEO_PACK.priceMxn} MXN en un solo pago, te hacemos ${VIDEO_PACK_SUMMARY}. Escríbenos por WhatsApp con el enlace de tu tienda.`,
+    words: ['video', 'videos', 'reel', 'reels', 'tiktok', 'redes', 'anuncio', 'publicidad', 'promocion', VIDEO_PACK.priceMxn.toString()],
   },
   {
     key: 'pedidos',
@@ -85,7 +85,7 @@ export function matchQuestion(text) {
 
 // Mensajes ya escritos para el WhatsApp de TiendaTap.
 export const WHATSAPP_TEXT = {
-  armado: `Hola, quiero que me armen mi tienda en TiendaTap ($${SETUP_PRICE_MXN})`,
+  video: `Hola, quiero el video de mi tienda de TiendaTap ($${VIDEO_PACK.priceMxn})`,
   go: `Hola, quiero el Plan ${go.label} de TiendaTap`,
   duda: 'Hola, tengo una duda sobre TiendaTap',
 };

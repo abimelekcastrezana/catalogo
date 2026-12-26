@@ -26,9 +26,9 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const HISTORY = 8; // el servidor también recorta
 
 // Las respuestas fijas invitan a registrarse, salvo las que ya llevan a WhatsApp.
-const withNudge = (q) => (q.key === 'armado' || q.key === 'go' ? q.answer : `${q.answer} ${REGISTER_NUDGE}`);
-// El armado y el Plan Go se piden por WhatsApp: su respuesta lleva el botón con el mensaje ya escrito.
-const whatsappFor = (q) => (q.key === 'armado' || q.key === 'go' ? q.key : false);
+const withNudge = (q) => (q.key === 'video' || q.key === 'go' ? q.answer : `${q.answer} ${REGISTER_NUDGE}`);
+// El video y el Plan Go se piden por WhatsApp: su respuesta lleva el botón con el mensaje ya escrito.
+const whatsappFor = (q) => (q.key === 'video' || q.key === 'go' ? q.key : false);
 const BUSY_INTRO = 'Ahorita estoy atendiendo a muchas personas, pero esto te puede servir:';
 const BUSY_MENU = 'Ahorita estoy atendiendo a muchas personas. Mientras, aquí tienes las preguntas más comunes, o escríbenos por WhatsApp y te atiende alguien del equipo.';
 const LIMIT_TEXT = '¡Me encantó platicar contigo! Ya llegamos al límite de mensajes por hoy. Para seguir, escríbenos por WhatsApp y una persona del equipo te atiende.';
@@ -225,7 +225,7 @@ export default function PublicTapiPanel({ open, onClose, whatsappPhone }) {
         <div className="flex items-center gap-1">
           <Button type="button" size="sm" onClick={startSignup}>Crear mi tienda gratis</Button>
           <Button asChild size="sm" variant="ghost" className="px-2.5">
-            <a href={whatsappHref(whatsappPhone, 'armado')} target="_blank" rel="noopener noreferrer">Que me la armen</a>
+            <a href={whatsappHref(whatsappPhone, 'video')} target="_blank" rel="noopener noreferrer">Video de mi tienda</a>
           </Button>
           <Button asChild size="sm" variant="ghost" className="px-2.5">
             <a href={whatsappHref(whatsappPhone, 'go')} target="_blank" rel="noopener noreferrer">Plan Go</a>
