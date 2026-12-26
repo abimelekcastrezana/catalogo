@@ -11,6 +11,7 @@ import { Label } from '@/app/components/ui/label';
 import { WhatsappField } from '@/app/components/CountryFields';
 import { DEFAULT_COUNTRY, buildPhone } from '@/app/lib/countries';
 import { slugify, SLUG_PATTERN } from '@/app/lib/slug';
+import { onceTracker, trackPixel, trackPixelCustom } from '@/app/lib/meta-pixel';
 
 // Registro dentro del chat de Tapi (home). Son tarjetas normales, no pasan por la IA: usan el mismo
 // registro y la misma confirmación de correo que /register y el panel.
@@ -55,6 +56,8 @@ export default function ChatSignup({ said = [], onCancel }) {
   const [code, setCode] = useState('');
   const [message, setMessage] = useState({ text: '' });
   const [loading, setLoading] = useState(false);
+  const [trackStart] = useState(() => onceTracker('EmpezoRegistro', { origen: 'chat' }));
+  useEffect(() => { trackPixelCustom('AbrioRegistro', { origen: 'chat' }); }, []);
   const ref = useRef(null);
 
   // Que se vea completa al aparecer y al cambiar de paso.
@@ -88,6 +91,7 @@ export default function ChatSignup({ said = [], onCancel }) {
       const data = await post('/api/auth/register', {
         email, vendorName: name.trim(), slug, country: dialCountry, whatsappPhone: buildPhone(dialCountry, phone),
       });
+      trackPixel('CompleteRegistration', { content_name: 'chat' });
       const login = await signIn('signup', { redirect: false, token: data.signupToken });
       if (!login?.ok) throw new Error('Tu tienda quedó creada. Entra con un código desde "Iniciar sesión".');
       setStep('code');
@@ -169,7 +173,7 @@ export default function ChatSignup({ said = [], onCancel }) {
   }
 
   return (
-    <form ref={ref} onSubmit={register} className={card} noValidate>
+    <form ref={ref} onSubmit={register} onInput={trackStart} className={card} noValidate>
       <p className="m-0 text-sm font-extrabold text-[var(--text)]">Crea tu tienda gratis</p>
       <div className="space-y-1.5">
         <Label htmlFor="chat-name" className="text-[13px] text-[var(--text)]">Nombre de tu negocio</Label>
