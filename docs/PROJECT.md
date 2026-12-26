@@ -347,7 +347,7 @@
 - **2026-12-25** — **Video de tu tienda en lugar del armado:** la oferta de pago único ya no es armar la
   tienda sino un video vertical de la tienda real + 1 mes de Go de regalo ($299, `VIDEO_PACK`), en home,
   `/planes`, preguntas frecuentes, Tapi público, `llms.txt` y datos estructurados. La tienda de muestra de la
-  home fija `carnitasvecino` (si no califica, rota como antes) y nunca enseña productos con precio 0.
+  home fija `carnitas-vecino` (si no califica, rota como antes) y nunca enseña productos con precio 0.
 - **2026-12-23** — **Registro dentro del chat de Tapi (home)** (`app/components/home/ChatSignup.js`): "Crear mi
   tienda gratis" en el chat, o escribir "quiero crear mi tienda", abre una tarjeta (negocio, WhatsApp, correo)
   y luego la del código; usa el mismo registro y la misma confirmación. Al entrar, lo que contó en la home pasa
