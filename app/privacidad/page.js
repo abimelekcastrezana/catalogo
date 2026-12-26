@@ -25,7 +25,8 @@ const SECTIONS = [
   ['Con quién se comparten', [
     ['Con la tienda a la que haces el pedido.',
       'Con WhatsApp, cuando envías el pedido por ese medio.',
-      'Con Cloudflare, que protege y transmite el tráfico del sitio.'],
+      'Con Cloudflare, que protege y transmite el tráfico del sitio.',
+      'Con Meta (Facebook), para medir nuestros anuncios: en la página principal, el registro, los planes y software a medida usamos su píxel, que guarda cookies y registra las páginas que visitas, si empiezas o terminas tu registro y si tocas un botón de WhatsApp. Al registrarte, Meta puede recibir tu correo y tu WhatsApp cifrados (hash) para saber si llegaste por un anuncio. No se usa en las tiendas de los vendedores. Puedes bloquearlo desde la configuración de anuncios de Facebook o de tu navegador.'],
   ]],
   ['Agentes de inteligencia artificial', [
     'El vendedor puede conectar un asistente de IA (por ejemplo Claude, Cursor o Muse) con una llave de acceso. El asistente puede consultar y administrar la tienda, incluidos los pedidos con nombre, teléfono y dirección de los clientes. El administrador de TiendaTap también puede usar un asistente sobre las tiendas.',
@@ -53,7 +54,7 @@ export default function PrivacyPage() {
       <article className="mx-auto grid w-full max-w-2xl gap-6 pb-12 text-[var(--text)]">
         <header className="grid gap-1">
           <h1 className="m-0 text-3xl font-bold">Aviso de privacidad</h1>
-          <p className="m-0 text-sm text-[var(--muted)]">Última actualización: 23 de diciembre de 2026</p>
+          <p className="m-0 text-sm text-[var(--muted)]">Última actualización: 25 de diciembre de 2026</p>
         </header>
         {SECTIONS.map(([title, blocks]) => (
           <section key={title} className="grid gap-2">

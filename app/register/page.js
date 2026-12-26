@@ -8,6 +8,7 @@ import { Check, Pencil } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
 import { Button } from "@/app/components/ui/button";
+import { onceTracker, trackPixel } from "@/app/lib/meta-pixel";
 import { Label } from "@/app/components/ui/label";
 import { CountrySelect, WhatsappField } from "@/app/components/CountryFields";
 import { DEFAULT_COUNTRY, buildPhone } from "@/app/lib/countries";
@@ -35,6 +36,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [trackStart] = useState(() => onceTracker("EmpezoRegistro", { origen: "register" }));
   const slugInput = useRef(null);
 
   // La dirección sigue al nombre hasta que el usuario la cambia a mano.
@@ -91,6 +93,7 @@ export default function RegisterPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(FRIENDLY[data.error] || data.error || "Error de registro");
+      trackPixel("CompleteRegistration", { content_name: "register" });
 
       // Sin contraseña: entra de una vez con el token del registro; en el panel confirma su correo con el código.
       const loginResult = await signIn("signup", { redirect: false, token: data.signupToken });
@@ -117,7 +120,7 @@ export default function RegisterPage() {
           </p>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleRegister} className="space-y-4" noValidate>
+          <form onSubmit={handleRegister} onInput={trackStart} className="space-y-4" noValidate>
             <div className="space-y-2">
               <Label htmlFor="reg-store" className="text-[var(--text)]">Nombre de tu negocio</Label>
               <Input id="reg-store" name="store" autoComplete="organization" placeholder="Dulce Tentación…" value={vendorName} onChange={(e) => setVendorName(e.target.value)} required />

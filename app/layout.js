@@ -2,6 +2,7 @@ import { Nunito } from 'next/font/google';
 import './globals.css';
 import AppHeader from './components/AppHeader';
 import Providers from './components/Providers';
+import MetaPixel from './components/MetaPixel';
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_LOGO } from './lib/site';
 
 const nunito = Nunito({
@@ -37,6 +38,7 @@ export default function RootLayout({ children }) {
             <main className="app-main">{children}</main>
           </div>
         </Providers>
+        <MetaPixel />
       </body>
     </html>
   );
