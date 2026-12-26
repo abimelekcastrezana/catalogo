@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Check, Minus, MessageCircle } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
-import { PLANS, SETUP_PRICE_MXN, TAPI_SETUP_WEEKLY } from '@/app/lib/plans';
+import { PLANS, VIDEO_PACK, VIDEO_PACK_SUMMARY, TAPI_SETUP_WEEKLY } from '@/app/lib/plans';
 import JsonLd from '@/app/components/JsonLd';
 import { SITE_URL, SITE_NAME } from '@/app/lib/site';
 
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Planes y precios: tienda en línea gratis o Plan Go por $79 al mes',
   description:
-    'Planes de TiendaTap para tu catálogo en línea: Free gratis (10 productos) y Go por $79 MXN al mes (sin límites y con tablero de pedidos). Armado opcional de tu tienda por $299.',
+    'Planes de TiendaTap para tu catálogo en línea: Free gratis (10 productos) y Go por $79 MXN al mes (sin límites y con tablero de pedidos). Video de tu tienda por $299 en un solo pago.',
   alternates: { canonical: '/planes' },
 };
 
@@ -54,8 +54,8 @@ const FAQ = [
     a: 'Cada mes. En tu panel ves la fecha de vencimiento.',
   },
   {
-    q: '¿Es obligatorio pagar el armado?',
-    a: `No. Puedes armar tu tienda tú mismo sin costo. Los $${SETUP_PRICE_MXN} son solo si quieres que la armemos por ti.`,
+    q: '¿Cómo funciona el video de mi tienda?',
+    a: `Armas tu tienda gratis con Tapi y nos escribes por WhatsApp con tu enlace. Por $${VIDEO_PACK.priceMxn} MXN, un solo pago, te hacemos ${VIDEO_PACK_SUMMARY}. Es opcional.`,
   },
   {
     q: '¿Qué pasa si dejo el Plan Go?',
@@ -173,15 +173,15 @@ export default function PlanesPage() {
 
       <section aria-labelledby="setup-title" className="mx-auto flex max-w-3xl flex-col items-start gap-4 rounded-3xl border-2 border-[var(--border)] bg-[var(--card)] p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <h2 id="setup-title" className="m-0 text-lg font-extrabold">¿Prefieres que la armemos por ti?</h2>
+          <h2 id="setup-title" className="m-0 text-lg font-extrabold">Video de tu tienda</h2>
           <p className="m-0 text-sm text-[var(--muted)]">
-            Nos mandas tus fotos y precios y te entregamos tu tienda lista. ${money(SETUP_PRICE_MXN)} MXN, una sola vez.
+            Ya que tengas tu tienda, te hacemos {VIDEO_PACK_SUMMARY}. ${money(VIDEO_PACK.priceMxn)} MXN, un solo pago.
           </p>
         </div>
         {whatsappPhone && (
           <Button asChild variant="outline" className="flex-shrink-0">
-            <a href={whatsappHref('Hola, quiero que armen mi tienda en TiendaTap')} target="_blank" rel="noopener noreferrer">
-              <MessageCircle aria-hidden="true" /> Quiero el armado
+            <a href={whatsappHref(`Hola, quiero el video de mi tienda de TiendaTap ($${VIDEO_PACK.priceMxn})`)} target="_blank" rel="noopener noreferrer">
+              <MessageCircle aria-hidden="true" /> Quiero mi video
             </a>
           </Button>
         )}

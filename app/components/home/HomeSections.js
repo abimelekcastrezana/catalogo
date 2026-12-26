@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, Camera, Check, ChevronDown, MessageCircle, MessageSquareText, Quote, ShieldCheck, X } from 'lucide-react';
 import TapiAvatar from '@/app/components/tapi/TapiAvatar';
 import { Button } from '@/app/components/ui/button';
-import { PLANS, SETUP_PRICE_MXN } from '@/app/lib/plans';
+import { PLANS, VIDEO_PACK } from '@/app/lib/plans';
 import { HOME_FAQ } from '@/app/lib/home-faq';
 import StorePreview from './StorePreview';
 
@@ -210,8 +210,12 @@ export function PlansStrip() {
       features: ['Productos y categorías sin límite', 'Variantes, mayoreo y descuentos', 'Tablero de pedidos', `Tapi con IA: ${go.tapiWeekly} mensajes por semana`],
     },
     {
-      name: 'Armado de tu tienda', price: `$${SETUP_PRICE_MXN}`, unit: 'una sola vez', summary: 'Opcional: te la dejamos lista.',
-      features: ['Subimos tus productos y fotos', 'Con cualquier plan', 'Tú solo compartes tu enlace'],
+      name: 'Video de tu tienda', price: `$${VIDEO_PACK.priceMxn}`, unit: 'un solo pago', summary: 'Para que te conozcan en redes.',
+      features: [
+        `${VIDEO_PACK.videos === 1 ? 'Un video vertical' : `${VIDEO_PACK.videos} videos verticales`} con tus productos y precios reales`,
+        'Listo para estados, Reels y TikTok',
+        `${VIDEO_PACK.goMonths === 1 ? '1 mes' : `${VIDEO_PACK.goMonths} meses`} de Plan ${go.label} de regalo`,
+      ],
     },
   ];
 

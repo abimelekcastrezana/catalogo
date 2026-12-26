@@ -49,7 +49,11 @@
 - **Estrategia (dic 2026):** nicho de comida por encargo; el catálogo es gratis y se cobra por
   gestionar pedidos. Métrica: tiendas con 5 o más pedidos por semana.
 - Dos planes a la venta (`Vendor.plan`): **Free** (gratis) y **Go** ($79 MXN al mes). Aparte, un
-  **armado** opcional de la tienda por $299 (pago único, cobro manual; no se guarda en la BD).
+  **video de tu tienda** opcional por $299 (pago único, cobro manual; no se guarda en la BD): 1 video
+  vertical para redes hecho con la tienda real del vendedor + 1 mes de Go de regalo. Ya no se vende el
+  armado: la tienda la arma cada quien con Tapi. Por ahora se pide por WhatsApp y el video se hace a mano
+  (kit `~/Documents/videos/_estilos/mostrando-tiendas`); a futuro, automático desde el panel.
+  Precio, número de videos y meses de regalo en `VIDEO_PACK` de `app/lib/plans.js`.
   Límites y precios en `app/lib/plans.js`; validación de servidor en `lib/plan-limits.js`.
   - **Free**: máx. 10 productos, sin categorías; el producto solo tiene 2 fotos, nombre,
     descripción de hasta 100 caracteres y precio (sin categoría, etiqueta, SKU, variantes ni
@@ -66,9 +70,9 @@
   un clic en la insignia de plan de la tarjeta (`/admin`): Free, Go (vence en 1 mes) o Renovar +1 mes
   (`app/admin/vendors/PlanMenu.js`); ya no hay selector de plan al editar la tienda. En la web todavía no pasa nada al vencer (ver
   Pendientes); en las herramientas MCP un plan vencido cuenta como Free.
-- Página pública **`/planes`** con precios, qué incluye cada plan, el armado y preguntas
+- Página pública **`/planes`** con precios, qué incluye cada plan, el video de tu tienda y preguntas
   frecuentes (planes y precios salen de `app/lib/plans.js`). Free lleva a registrarse; Go y el
-  armado abren WhatsApp de contacto (`CONTACT_WHATSAPP`). Enlazada desde el header, la home, el
+  video abren WhatsApp de contacto (`CONTACT_WHATSAPP`). Enlazada desde el header, la home, el
   registro y el dashboard.
 - Página pública **`/software-a-medida`** (menú "Software a medida"; `/soluciones` redirige aquí): consultoría de software a medida, servicio aparte de la plataforma
   (pagos con Mercado Pago/Stripe, asistente de IA por WhatsApp, agentes, MCPs, Odoo, sistemas
@@ -324,7 +328,7 @@
   puede aclarar condiciones por variante en el campo de descripción. Ver detalle técnico en
   el modelo `ProductVariant` y `ProductDetailSheet.js` si se retoma.
 - **Cobro**: por ahora el Plan Go se paga por **transferencia** y se activa a mano; a futuro será
-  con **Mercado Pago** (sin integrar). El armado de $299 se cobra por fuera de la app, con un link de
+  con **Mercado Pago** (sin integrar). El video de tu tienda ($299) se cobra por fuera de la app, con un link de
   pago del dueño (tarjeta o transferencia).
 - **Pagos in-app**: pendiente e idea futura NO anunciada (nada público debe prometerla). Podría
   servir para cobrar la suscripción a los vendors y que los clientes del vendor paguen con tarjeta. Hoy el plan se cambia manualmente desde admin.
@@ -340,6 +344,10 @@
 
 ## Changelog reciente
 
+- **2026-12-25** — **Video de tu tienda en lugar del armado:** la oferta de pago único ya no es armar la
+  tienda sino un video vertical de la tienda real + 1 mes de Go de regalo ($299, `VIDEO_PACK`), en home,
+  `/planes`, preguntas frecuentes, Tapi público, `llms.txt` y datos estructurados. La tienda de muestra de la
+  home fija `carnitasvecino` (si no califica, rota como antes) y nunca enseña productos con precio 0.
 - **2026-12-23** — **Registro dentro del chat de Tapi (home)** (`app/components/home/ChatSignup.js`): "Crear mi
   tienda gratis" en el chat, o escribir "quiero crear mi tienda", abre una tarjeta (negocio, WhatsApp, correo)
   y luego la del código; usa el mismo registro y la misma confirmación. Al entrar, lo que contó en la home pasa

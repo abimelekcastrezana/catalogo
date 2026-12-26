@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import db from '@/db/index.js';
-import { PLANS, SETUP_PRICE_MXN, TAPI_SETUP_WEEKLY } from '@/app/lib/plans';
+import { PLANS, VIDEO_PACK, VIDEO_PACK_SUMMARY, TAPI_SETUP_WEEKLY } from '@/app/lib/plans';
 import { SITE_URL, SITE_NAME, HIDDEN_SLUGS } from '@/app/lib/site';
 import { BUSINESS_TYPES } from '@/app/lib/business-types';
 import { locationLabel } from '@/app/lib/countries';
@@ -57,7 +57,7 @@ export async function GET() {
 
 - Plan ${free.label} (gratis): hasta ${free.maxProducts} productos; cada producto con 2 fotos, nombre, descripción corta y precio; sin categorías.
 - Plan ${go.label} ($${go.priceMxn} MXN al mes): productos y categorías sin límite, variantes, precio de mayoreo, etiquetas, descuentos y tablero de pedidos.
-- Armado de la tienda (opcional): $${SETUP_PRICE_MXN} MXN una sola vez.
+- Video de tu tienda (opcional): $${VIDEO_PACK.priceMxn} MXN en un solo pago; ${VIDEO_PACK_SUMMARY}.
 
 ## Funciones
 
